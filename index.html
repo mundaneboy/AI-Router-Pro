@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    // اجرای زودهنگام قبل از رندر اول، تا فلش رنگ اشتباه (تیره/روشن) دیده نشه
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark' && t !== 'sepia' && t !== 'dark-sepia') {
+          t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <title>AI Router Pro</title>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <!-- Marked.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- highlight.js: برای رنگی‌شدن بلوک‌های کد -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #15171b;
+      --bg-grid: rgba(255,255,255,0.02);
+      --surface: #1b1e23;
+      --surface-2: #21252d;
+      --surface-3: #2a2f39;
+      --border: #343a46;
+      --border-soft: #252932;
+      --text: #e1dfd9;
+      --text-dim: #98a0ab;
+      --text-faint: #7c8590;
+      --signal: #5fa8a0;
+      --signal-dim: #5fa8a01f;
+      --signal-strong: #86c9c1;
+      --ok: #5fbf9e;
+      --ok-dim: #5fbf9e1f;
+      --danger: #e07575;
+      --danger-dim: #e075751a;
+      --danger-text: #eea8a8;
+      --info: #6fc2ba;
+      --strong-color: #d7a463;
+      --em-color: #93a8c9;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --sans: 'Vazirmatn', sans-serif;
+    }
+
+    /* ---------- روشن: زیر نور روز ---------- */
+    [data-theme="light"] {
+      --bg: #f7f6f3;
+      --bg-grid: rgba(20,20,15,0.03);
+      --surface: #ffffff;
+      --surface-2: #f0efec;
+      --surface-3: #e3e2dd;
+      --border: #dcdad3;
+      --border-soft: #e8e6e1;
+      --text: #262722;
+      --text-dim: #5f6158;
+      --text-faint: #83857b;
+      --signal: #2f7d76;
+      --signal-dim: #2f7d761a;
+      --signal-strong: #1f5f59;
+      --ok: #2f9270;
+      --ok-dim: #2f92701a;
+      --danger: #c9435a;
+      --danger-dim: #c9435a15;
+      --danger-text: #a52f44;
+      --info: #2f7d76;
+      --strong-color: #9a5f18;
+      --em-color: #3b5578;
+    }
+
+    /* ---------- مطالعه (سپیا): تن گرم کاغذی مثل کتاب‌خوان‌ها، برای خوندن طولانی ---------- */
+    [data-theme="sepia"] {
+      --bg: #efe6d3;
+      --bg-grid: rgba(60,45,20,0.035);
+      --surface: #f7f0e2;
+      --surface-2: #e9dfc9;
+      --surface-3: #ddd0b3;
+      --border: #d2c3a0;
+      --border-soft: #e2d5b9;
+      --text: #3c2f20;
+      --text-dim: #6b5b45;
+      --text-faint: #8c7b62;
+      --signal: #3f6e67;
+      --signal-dim: #3f6e671a;
+      --signal-strong: #2c524c;
+      --ok: #3f7a5c;
+      --ok-dim: #3f7a5c1a;
+      --danger: #a8445a;
+      --danger-dim: #a8445a15;
+      --danger-text: #7a2f3f;
+      --info: #3f6e67;
+      --strong-color: #a8611f;
+      --em-color: #3d6a63;
+    }
+
+    /* ---------- شب‌مطالعه: ترکیب تیره + سپیا — پس‌زمینه‌ی تیره اما با ته‌رنگ گرم
+       (نه خاکستری/آبی سرد مثل پوسته‌ی تیره‌ی معمولی)، برای خوندن شبانه با نور آبی کمتر ---------- */
+    [data-theme="dark-sepia"] {
+      --bg: #1c1712;
+      --bg-grid: rgba(255,235,205,0.02);
+      --surface: #241d16;
+      --surface-2: #2c2318;
+      --surface-3: #362b1d;
+      --border: #4a3c28;
+      --border-soft: #2f2619;
+      --text: #e6d9bf;
+      --text-dim: #b0a284;
+      --text-faint: #8f8265;
+      --signal: #5c9a8c;
+      --signal-dim: #5c9a8c1f;
+      --signal-strong: #82bcae;
+      --ok: #6bbf9a;
+      --ok-dim: #6bbf9a1f;
+      --danger: #d98871;
+      --danger-dim: #d988711a;
+      --danger-text: #eab19f;
+      --info: #6fb4a8;
+      --strong-color: #e0aa5e;
+      --em-color: #9db08e;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      margin: 0;
+      height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    ::selection { background: color-mix(in srgb, var(--signal) 38%, transparent); color: var(--text); }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 6px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--info); }
+    .mono { font-family: var(--mono); }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--surface-3); }
+
+    /* ---------- خط سیگنال (امضای بصری صفحه) ---------- */
+    #signalLine {
+      height: 2px; flex-shrink: 0; position: relative; overflow: hidden;
+      background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    }
+    #signalLine::after {
+      content: ''; position: absolute; inset: 0; width: 30%;
+      background: linear-gradient(90deg, transparent, var(--signal), transparent);
+      animation: signalSweep 5s linear infinite;
+      opacity: 0.55;
+    }
+    body.transmitting #signalLine::after { animation-duration: 1.1s; opacity: 1; }
+    @keyframes signalSweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
+
+    /* ---------- هدر ---------- */
+    .app-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 1.1rem; flex-shrink: 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .brand-mark {
+      width: 2.1rem; height: 2.1rem; border-radius: 8px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--signal); position: relative;
+    }
+    .brand-mark svg { width: 1.15rem; height: 1.15rem; }
+    .brand-name { font-weight: 700; font-size: 0.92rem; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand-sub { font-family: var(--sans); font-size: 0.68rem; color: var(--text-faint); }
+
+    .status-pill {
+      display: flex; align-items: center; gap: 0.5rem; font-family: var(--sans); font-size: 0.72rem;
+      color: var(--text-dim); background: var(--surface); border: 1px solid var(--border-soft);
+      padding: 0.3rem 0.65rem; border-radius: 999px; min-width: 0;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #ca8a04; box-shadow: 0 0 0 3px var(--signal-dim); transition: background 0.3s; }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-dim); }
+    .status-dot.err { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-dim); }
+    .status-dot.busy { background: var(--signal); box-shadow: 0 0 0 3px var(--signal-dim); animation: pulseDot 1s infinite; }
+    @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+    #headerModel { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 10rem; direction: ltr; unicode-bidi: isolate; }
+
+    /* ---------- بدنه: ریل + چت + کشو ---------- */
+    .body-shell { flex: 1; display: flex; min-height: 0; }
+
+    .rail {
+      width: 3.75rem; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;
+      padding: 0.85rem 0; gap: 0.4rem; border-left: 1px solid var(--border-soft); background: var(--surface);
+    }
+    .rail-spacer { flex: 1; }
+    .rail-btn {
+      width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); border: 1px solid transparent;
+      background: transparent; color: var(--text-dim); display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .rail-btn svg { width: 1.15rem; height: 1.15rem; }
+    .rail-label { display: none; }
+    .rail-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .rail-btn.active { background: var(--signal-dim); color: var(--signal-strong); border-color: color-mix(in srgb, var(--signal) 30%, transparent); }
+    .rail-divider { width: 1.5rem; height: 1px; background: var(--border-soft); margin: 0.2rem 0; }
+
+    /* ---------- ستون چت ---------- */
+    .chat-column { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    #chatArea { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1.5rem clamp(0.75rem, 4vw, 8vw) 1rem; }
+
+    .empty-state { min-height: 100%; display: grid; place-items: center; text-align: center; padding: 2rem 1rem; }
+    .empty-mark {
+      width: 3.25rem; height: 3.25rem; margin: 0 auto 1rem; border-radius: var(--radius-md);
+      background: var(--surface-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      color: var(--signal);
+    }
+    .empty-mark svg { width: 1.5rem; height: 1.5rem; }
+    .empty-title { font-size: 0.95rem; color: var(--text); font-weight: 600; margin-bottom: 0.35rem; }
+    .empty-sub { font-size: 0.78rem; color: var(--text-faint); max-width: 22rem; line-height: 1.7; }
+
+    .message-row { display: flex; flex-direction: column; margin-bottom: 1.15rem; max-width: 100%; }
+    .message-row-inner { display: flex; width: 100%; }
+    .message-user .message-row-inner { justify-content: flex-start; }
+    .message-bot .message-row-inner { justify-content: flex-start; }
+
+    .message-bubble {
+      max-width: min(42rem, 82%); padding: 0.85rem 1.05rem; border-radius: var(--radius-md);
+      font-size: 0.875rem; line-height: 1.75; word-break: break-word; overflow-wrap: break-word; min-width: 0;
+      animation: msgIn 0.22s ease;
+      border: 1px solid var(--border-soft);
+      direction: rtl; /* پیش‌فرض پایدار؛ جهت واقعی هر پیام یک‌بار در جاوااسکریپت محاسبه و اینجا ست می‌شه،
+                         نه با تشخیص خودکار مرورگر روی هر پاراگراف/آیتم که باعث بهم‌ریختگی لیست‌ها می‌شد. */
+    }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .message-user .message-bubble {
+      background: var(--surface-2); border-color: var(--border);
+      border-inline-start: 2px solid var(--signal);
+    }
+    .message-bot .message-bubble { background: var(--surface); border-color: var(--border-soft); }
+
+    .msg-model-tag {
+      display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--mono); font-size: 0.68rem;
+      color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem;
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .msg-model-tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+
+    .message-bubble-error { border-inline-start: 2px solid var(--danger); }
+    .msg-error-tag {
+      font-family: var(--sans); color: var(--danger-text); text-transform: none; letter-spacing: normal;
+      direction: unset; unicode-bidi: plaintext;
+    }
+    .msg-error-tag::before { background: var(--danger); }
+    .message-bubble-error .msg-content { color: var(--danger-text); }
+
+    .message-bubble strong { color: var(--strong-color); }
+    .message-bubble em { color: var(--em-color); font-style: normal; border-bottom: 1px dashed var(--border); }
+    .message-bubble code { background: #0d0f13; padding: 0.18em 0.42em; border-radius: 5px; font-family: var(--mono); font-size: 0.82em; color: #f2b0c4; direction: ltr; unicode-bidi: isolate; }
+    .message-bubble pre {
+      background: #0a0b0e; border-radius: var(--radius-sm); overflow: hidden; margin: 0.85rem 0;
+      border: 1px solid var(--border-soft); padding: 0;
+    }
+    .message-bubble pre.pre-code-ltr { direction: ltr; }
+    .message-bubble pre.pre-code-ltr code { direction: ltr; text-align: left; }
+    .message-bubble pre.pre-prose-rtl code {
+      direction: rtl; text-align: right; unicode-bidi: plaintext; font-family: var(--sans); font-size: 0.85rem;
+    }
+    .message-bubble pre code {
+      display: block; background: transparent; color: var(--text); padding: 0.9rem 1rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.74rem; white-space: pre-wrap; word-break: break-all;
+    }
+    /* نوار بالای بلوک کد: نام زبان + دکمه کپی جداگانه برای همون بلوک — همیشه تیره (مستقل از پوسته) */
+    .code-bar {
+      display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.8rem;
+      background: #050609; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-family: var(--mono); font-size: 0.66rem; color: #8b90a0; direction: ltr; unicode-bidi: isolate;
+    }
+    .code-lang { text-transform: lowercase; letter-spacing: 0.03em; }
+    .code-copy-btn {
+      display: flex; align-items: center; gap: 0.3rem; background: none; border: none; color: #8b90a0;
+      cursor: pointer; padding: 0.2rem 0.45rem; border-radius: 5px; font-family: var(--sans); font-size: 0.68rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .code-copy-btn svg { width: 0.72rem; height: 0.72rem; }
+    .code-copy-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .code-copy-btn.copied { color: var(--ok); }
+
+    /* عناصر مارک‌داون بیشتر برای پاسخ‌های مرتب‌تر */
+    .message-bubble h1, .message-bubble h2, .message-bubble h3, .message-bubble h4 {
+      font-weight: 700; color: var(--text); margin: 1.1rem 0 0.55rem; line-height: 1.45;
+    }
+    .message-bubble h1:first-child, .message-bubble h2:first-child,
+    .message-bubble h3:first-child, .message-bubble h4:first-child { margin-top: 0; }
+    .message-bubble h1 { font-size: 1.12rem; }
+    .message-bubble h2 { font-size: 1.02rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-soft); }
+    .message-bubble h3 { font-size: 0.94rem; }
+    .message-bubble h4 { font-size: 0.88rem; color: var(--text-dim); }
+    .message-bubble blockquote {
+      margin: 0.85rem 0; padding: 0.55rem 0.9rem; border-inline-start: 3px solid var(--signal);
+      background: var(--surface-2); border-radius: 0 8px 8px 0; color: var(--text-dim);
+    }
+    .message-bubble blockquote p { margin: 0; }
+    .message-bubble hr { border: none; border-top: 1px solid var(--border-soft); margin: 1.1rem 0; }
+    .message-bubble table { border-collapse: collapse; width: 100%; margin: 0.85rem 0; font-size: 0.82rem; }
+    .message-bubble .table-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    .message-bubble .table-wrap table { margin: 0; }
+    .message-bubble th, .message-bubble td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: start; }
+    .message-bubble th { background: var(--surface-2); font-weight: 600; }
+    .message-bubble a { text-decoration: underline; text-underline-offset: 2px; unicode-bidi: plaintext; }
+    .message-bubble ul, .message-bubble ol { padding-inline-start: 1.4rem; }
+    .message-bubble li + li { margin-top: 0.2rem; }
+    .katex { direction: ltr !important; unicode-bidi: isolate; }
+
+    /* ---------- جمع‌شوندگی کادر پیام ---------- */
+    .msg-content { position: relative; }
+    .msg-content.collapsed-block { max-height: 6.4rem; overflow: hidden; }
+    .msg-content.collapsed-block::after {
+      content: ''; position: absolute; inset: auto 0 0 0; height: 2.6rem; pointer-events: none;
+    }
+    .message-user .msg-content.collapsed-block::after { background: linear-gradient(to bottom, transparent, var(--surface-2)); }
+    .message-bot .msg-content.collapsed-block::after { background: linear-gradient(to bottom, transparent, var(--surface)); }
+    .collapse-toggle {
+      display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.55rem; background: none; border: none;
+      color: var(--signal); font-size: 0.72rem; font-weight: 600; padding: 0; cursor: pointer;
+    }
+    .collapse-toggle svg { width: 0.7rem; height: 0.7rem; transition: transform 0.2s ease; }
+    .collapse-toggle:hover { color: var(--signal-strong); }
+    .collapse-toggle.is-open svg { transform: rotate(180deg); }
+
+    .message-meta { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-family: var(--sans); font-size: 0.7rem; color: var(--text-faint); margin-top: 0.4rem; padding: 0 0.15rem; direction: ltr; unicode-bidi: isolate; }
+    .source-chip {
+      display: inline-flex; align-items: center; gap: 0.3rem; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text-dim); padding: 0.2rem 0.55rem; border-radius: 999px;
+      text-decoration: none; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s; unicode-bidi: plaintext;
+    }
+    .source-chip svg { width: 0.7rem; height: 0.7rem; flex-shrink: 0; }
+    .source-chip:hover { border-color: var(--signal); color: var(--text); }
+
+    /* ---------- ردیف کنترل‌ها بالای پیام: دو کادر جدا کنار هم ----------
+       یکی نوار همیشگی دکمه‌ها (کپی/ویرایش/حذف)، دیگری کادر مستقل پخش صوتی
+       که فقط وقتی صدای این پیام فعاله ظاهر می‌شه — کنار هم، نه ادغام‌شده. */
+    .message-controls { display: flex; align-items: flex-start; align-self: flex-start; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .message-controls .message-actions { margin-bottom: 0; }
+    .tts-inline-player {
+      display: flex; align-items: center; gap: 0.3rem; padding: 3px 0.45rem; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); animation: msgIn 0.16s ease;
+    }
+    .tts-icon-btn {
+      background: none; border: none; color: var(--text-dim); display: flex; align-items: center; justify-content: center;
+      padding: 0.32rem; border-radius: 6px; flex-shrink: 0; transition: background 0.15s, color 0.15s;
+    }
+    .tts-icon-btn svg { width: 0.82rem; height: 0.82rem; }
+    .tts-icon-btn:hover { background: var(--surface-3); color: var(--text); }
+    .tts-seek {
+      flex: 1 1 4rem; min-width: 3rem; height: 3px; background: var(--surface-3); border-radius: 999px;
+      -webkit-appearance: none; outline: none; margin: 0 0.1rem;
+    }
+    .tts-seek::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); cursor: pointer;
+    }
+    .tts-seek::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--signal); border: none; cursor: pointer; }
+    .tts-time {
+      font-family: var(--mono); font-size: 0.63rem; color: var(--text-faint); flex-shrink: 0; white-space: nowrap;
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .tts-speed-btn { font-family: var(--mono); font-size: 0.65rem; font-weight: 600; min-width: 2.1rem; }
+    .tts-browser-label {
+      display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.68rem; color: var(--text-dim);
+      direction: rtl; unicode-bidi: plaintext; white-space: nowrap;
+    }
+    .tts-browser-label svg { width: 0.78rem; height: 0.78rem; color: var(--signal); flex-shrink: 0; animation: ttsWave 1.1s ease-in-out infinite; }
+    @keyframes ttsWave { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .action-btn.loading svg { animation: ttsSpin 0.8s linear infinite; }
+    @keyframes ttsSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .action-btn.is-playing { color: var(--signal); }
+
+    /* ---------- دکمه‌ی «پخش از اول» کنار دکمه‌ی ساخت صوت ---------- */
+    #chatArea .action-btn[id^="play-from-start-btn-"].hidden { display: none; }
+
+    .tts-chunk-block { position: relative; display: block; padding-inline-end: 1.7rem; }
+    .tts-chunk-block:not(:first-child) { margin-top: 0.15rem; }
+    .tts-chunk-text > *:first-child { margin-top: 0; }
+    .tts-chunk-text > *:last-child { margin-bottom: 0; }
+    .tts-chunk-marker {
+      position: absolute; top: 0.15rem; inset-inline-end: -1.7rem;
+      width: 1.3rem; height: 1.3rem; display: flex; align-items: center; justify-content: center;
+      background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 50%;
+      color: var(--text-faint); cursor: pointer; padding: 0; flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+      opacity: 0.45;
+    }
+    .tts-chunk-marker svg { width: 0.6rem; height: 0.6rem; }
+    .message-bot:hover .tts-chunk-marker,
+    .tts-chunk-block:hover .tts-chunk-marker,
+    .tts-chunk-marker:hover,
+    .tts-chunk-marker:focus-visible { opacity: 1; }
+    .tts-chunk-marker:hover { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+    .tts-chunk-marker.chunk-done { color: var(--signal); border-color: var(--signal); }
+    .tts-chunk-marker.chunk-building { color: var(--signal); opacity: 1; }
+    .tts-chunk-marker.chunk-building svg { animation: ttsSpin 0.8s linear infinite; }
+    .tts-chunk-marker.chunk-error { color: var(--danger-text, #e05c5c); border-color: var(--danger-text, #e05c5c); opacity: 1; }
+    .tts-chunk-marker.chunk-active { background: var(--signal); color: #fff; border-color: var(--signal); opacity: 1; }
+    /* در حالت جمع‌شده (خیلی طولانی) بازم دکمه‌ها قابل کلیکن؛ فضای کافی برای اونا رزرو می‌مونه */
+    .msg-content.collapsed-block .tts-chunk-block { padding-inline-end: 1.7rem; }
+
+    .message-row { position: relative; }
+    /* دکمه‌های عمل همیشه حاضرند (نه با هاور ظاهر/محو می‌شوند) تا هیچ پرش یا
+       ظاهرشدن ناگهانی‌ای رخ ندهد؛ فقط در حالت استراحت کم‌رنگ‌ترند و با هاور/فوکوس پررنگ می‌شوند. */
+    .message-actions {
+      display: flex; gap: 3px; background: var(--surface-2); padding: 3px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft); width: fit-content; align-self: flex-start; margin-bottom: 0.4rem;
+      opacity: 0.55; transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .message-row:hover .message-actions,
+    .message-row:focus-within .message-actions,
+    .message-actions:hover { opacity: 1; border-color: var(--border); }
+    .action-btn {
+      background: transparent; border: none; padding: 0.42rem; border-radius: 6px; color: var(--text-dim);
+      display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s;
+    }
+    .action-btn svg { width: 0.82rem; height: 0.82rem; }
+    .action-btn:hover { background: var(--surface-3); color: var(--text); }
+    .action-btn:focus-visible { position: relative; z-index: 1; }
+
+    .typing-bubble {
+      display: inline-flex; align-items: center; gap: 3px; background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md); padding: 0.9rem 1.1rem; height: 2.6rem;
+    }
+    .typing-bubble span { width: 3px; border-radius: 2px; background: var(--signal); animation: eq 0.9s ease-in-out infinite; }
+    .typing-bubble span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .typing-bubble span:nth-child(2) { height: 12px; animation-delay: 0.12s; }
+    .typing-bubble span:nth-child(3) { height: 8px; animation-delay: 0.24s; }
+    .typing-bubble span:nth-child(4) { height: 14px; animation-delay: 0.36s; }
+    @keyframes eq { 0%,100% { transform: scaleY(0.4); opacity: 0.6; } 50% { transform: scaleY(1); opacity: 1; } }
+
+    /* ---------- ابزارهای بالای نوار پیام ---------- */
+    /* ---------- ابزار عمومی: مخفی‌سازی واقعی (باید همیشه برنده شود، حتی روی سلکتورهای #id) ---------- */
+    .hidden { display: none !important; }
+
+    /* ---------- دکمه‌های تگل داخل نوار ارسال پیام (جستجوی وب / تولید تصویر) ---------- */
+    .icon-toggle {
+      width: 2.5rem; height: 2.5rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-sm); color: var(--text-dim);
+      transition: background 0.15s, border-color 0.15s, color 0.15s; cursor: pointer; position: relative;
+    }
+    .icon-toggle svg { width: 1.05rem; height: 1.05rem; pointer-events: none; }
+    .icon-toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .icon-toggle:hover { background: var(--surface-3); color: var(--text); }
+    .icon-toggle:has(input:checked) { background: var(--signal-dim); color: var(--signal-strong); border-color: color-mix(in srgb, var(--signal) 40%, transparent); }
+    .icon-toggle:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+    /* ---------- نوار ارسال پیام ---------- */
+    .composer-wrap { padding: 0.7rem clamp(0.75rem, 4vw, 8vw) 0.9rem; flex-shrink: 0; }
+    .composer {
+      display: flex; gap: 0.5rem; align-items: flex-end; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+      transition: border-color 0.15s;
+    }
+    .composer:focus-within { border-color: color-mix(in srgb, var(--signal) 45%, transparent); }
+    .composer textarea {
+      flex: 1; background: transparent; border: none; outline: none; resize: none; color: var(--text);
+      padding: 0.55rem 0.35rem; font-size: 0.875rem; max-height: 9.5rem; min-height: 2.5rem; line-height: 1.6;
+    }
+    .composer textarea::placeholder { color: var(--text-faint); }
+    .icon-btn {
+      width: 2.5rem; height: 2.5rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-sm); color: var(--text-dim);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .icon-btn svg { width: 1.05rem; height: 1.05rem; }
+    .icon-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+    .send-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      min-width: 3.6rem; height: 2.75rem; border-radius: var(--radius-sm); border: none;
+      background: var(--signal); color: #0e1614; font-weight: 700; font-size: 0.82rem; padding: 0 1rem;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .send-button:hover { filter: brightness(1.08); }
+    .send-button:active { transform: scale(0.97); }
+    .send-button:disabled { opacity: 0.6; }
+    .send-button svg { width: 1rem; height: 1rem; }
+
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.4rem 0.55rem; font-size: 0.72rem; color: var(--text-dim); max-width: 13rem;
+    }
+    .file-chip svg { width: 0.85rem; height: 0.85rem; flex-shrink: 0; color: var(--signal); }
+    .file-chip .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--sans); }
+    .file-chip button { background: none; border: none; color: var(--danger); display: flex; }
+    .file-chip button svg { width: 0.75rem; height: 0.75rem; }
+    #imagePreviewContainer { position: relative; margin: 0 0 0.5rem; display: flex; }
+    #imagePreviewContainer .wrap { position: relative; display: inline-block; }
+    #imagePreviewContainer img { height: 3.6rem; width: 3.6rem; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    #imagePreviewContainer button { position: absolute; top: -0.4rem; left: -0.4rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--danger); color: #fff; border: none; display: flex; align-items: center; justify-content: center; }
+    #imagePreviewContainer button svg { width: 0.65rem; height: 0.65rem; }
+    #filePreviewContainer { margin: 0 0 0.5rem; }
+
+    /* ---------- کشوی کانال (تنظیمات) ---------- */
+    #sidebarOverlay { position: fixed; inset: 0; background: rgba(4,5,7,0.6); backdrop-filter: blur(2px); z-index: 35; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    #sidebarOverlay.show { opacity: 1; pointer-events: auto; }
+    #chatSidebar {
+      position: fixed; top: 0; bottom: 0; left: -26rem; width: min(24rem, 92vw); z-index: 40;
+      background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      transition: left 0.28s cubic-bezier(.4,0,.2,1); box-shadow: 20px 0 50px rgba(0,0,0,0.4);
+    }
+    #chatSidebar.sidebar-open { left: 0; }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.1rem; border-bottom: 1px solid var(--border-soft); flex-shrink: 0; }
+    .drawer-head h2 { font-size: 0.85rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+    .drawer-head h2 svg { width: 1rem; height: 1rem; color: var(--signal); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1.1rem; display: flex; flex-direction: column; gap: 1.15rem; }
+    .field-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.4rem; }
+    .field-label span.val { font-family: var(--mono); color: var(--signal-strong); }
+    .field select, .field textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem; color: var(--text); font-size: 0.8rem; appearance: none;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8f9c' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+      background-repeat: no-repeat; background-position: left 0.6rem center; background-size: 1rem; padding-left: 2rem;
+    }
+    .field textarea { resize: none; height: 5.5rem; line-height: 1.6; }
+    .field select:focus, .field textarea:focus { outline: none; border-color: color-mix(in srgb, var(--signal) 50%, transparent); }
+    input[type=range] { -webkit-appearance: none; width: 100%; height: 3px; background: var(--surface-3); border-radius: 999px; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--signal); cursor: pointer; border: 2px solid #0e1614; }
+    input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--signal); cursor: pointer; border: 2px solid #0e1614; }
+    .drawer-section-title { font-family: var(--sans); font-weight: 600; font-size: 0.7rem; color: var(--text-faint); margin-bottom: -0.4rem; opacity: 0.85; }
+    .info-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); }
+    .info-row span:last-child { font-family: var(--mono); color: var(--text); direction: ltr; unicode-bidi: isolate; }
+    .drawer-note { font-size: 0.74rem; color: var(--text-faint); line-height: 1.8; padding-top: 0.6rem; border-top: 1px solid var(--border-soft); }
+
+    /* ---------- دکمه‌ی لینک داخل کشو (مثل «کلیدهای API») ---------- */
+    .drawer-link-btn {
+      display: flex; align-items: center; gap: 0.7rem; width: 100%; text-align: right;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.7rem 0.8rem; color: var(--text); transition: background 0.15s, border-color 0.15s;
+    }
+    .drawer-link-btn:hover { background: var(--surface-3); border-color: color-mix(in srgb, var(--signal) 35%, transparent); }
+    .dlb-icon { width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: center; color: var(--signal); }
+    .dlb-icon svg { width: 1rem; height: 1rem; }
+    .dlb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; text-align: start; }
+    .dlb-title { font-size: 0.8rem; font-weight: 600; }
+    .dlb-sub { font-size: 0.72rem; color: var(--text-faint); }
+    .dlb-chevron { color: var(--text-faint); flex-shrink: 0; }
+
+    /* ---------- کنسول لاگ (داخل کشوی تنظیمات، کم‌کاربرد و جمع‌شده) ---------- */
+    .drawer-log {
+      border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--surface-2);
+      transition: max-height 0.25s ease; overflow: hidden; flex-shrink: 0;
+    }
+    .drawer-log.collapsed { max-height: 2rem; }
+    .drawer-log.expanded { max-height: 10rem; }
+    .log-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 0.5rem 1rem; }
+    .log-head .lbl { display: flex; align-items: center; gap: 0.45rem; font-family: var(--sans); font-size: 0.72rem; color: var(--text-faint); }
+    .log-head .lbl svg { width: 0.75rem; height: 0.75rem; }
+    #logToggleIcon { color: var(--text-faint); font-size: 0.7rem; transition: transform 0.2s; display: inline-block; }
+    #logContent { overflow-y: auto; max-height: 8.5rem; padding: 0 1rem 0.6rem; font-family: var(--sans); font-size: 0.74rem; line-height: 1.6; }
+    #logContent div { padding: 0.12rem 0; border-bottom: 1px dashed var(--border-soft); }
+
+    /* ---------- Toast ---------- */
+    #toastContainer { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; pointer-events: none; width: 100%; padding: 0 1rem; }
+    .toast {
+      pointer-events: auto; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 0.6rem 1rem; border-radius: var(--radius-sm); font-size: 0.78rem; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      animation: toastIn 0.22s ease; max-width: 90vw; border-inline-start: 3px solid var(--info);
+    }
+    .toast.success { border-inline-start-color: var(--ok); }
+    .toast.error { border-inline-start-color: var(--danger); }
+    .toast.info { border-inline-start-color: var(--signal); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .toast.fadeOut { animation: toastOut 0.22s ease forwards; }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+
+    /* ---------- مودال‌ها ---------- */
+    .modal { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(4,5,7,0.7); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 1rem; }
+    .modal.active { display: flex; }
+    .modal-panel {
+      width: min(26rem, 100%); max-height: min(88vh, 42rem); overflow-y: auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      padding: 1.25rem; animation: modalIn 0.2s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+    .modal-title h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+    .modal-close { color: var(--text-faint); background: none; border: none; }
+    .theme-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.25rem;
+    }
+    .theme-opt {
+      background: none; border: none; color: var(--text-dim); font-size: 0.78rem; font-family: var(--sans);
+      padding: 0.45rem 0.3rem; border-radius: 6px; cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .theme-opt:hover { color: var(--text); }
+    .theme-opt.active { background: var(--signal); color: #0e1614; font-weight: 600; }
+    .key-field label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.35rem; }
+    .key-field label a { color: var(--signal); text-decoration: none; font-family: var(--sans); font-size: 0.72rem; }
+    .key-field label a:hover { text-decoration: underline; }
+    .key-field input {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem; font-size: 0.82rem; font-family: var(--mono); color: var(--text);
+    }
+    .key-field input:focus { outline: none; border-color: color-mix(in srgb, var(--signal) 50%, transparent); }
+    .key-textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem; font-size: 0.78rem; font-family: var(--mono); color: var(--text);
+      height: 3.6rem; resize: vertical; direction: ltr; text-align: left;
+    }
+    .key-textarea:focus { outline: none; border-color: color-mix(in srgb, var(--signal) 50%, transparent); }
+    .key-field { margin-bottom: 0.85rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; }
+    .btn-ghost { background: none; border: none; color: var(--text-dim); padding: 0.55rem 1rem; border-radius: var(--radius-sm); font-size: 0.8rem; }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+    .btn-primary { background: var(--signal); color: #0e1614; border: none; padding: 0.55rem 1.2rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.8rem; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--danger); color: #2a0b0b; border: none; padding: 0.55rem 1.2rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.8rem; }
+
+    .session-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--border-soft); cursor: pointer; transition: border-color 0.15s, background 0.15s; margin-bottom: 0.5rem; }
+    .session-item:hover { border-color: var(--border); background: var(--surface-2); }
+    .session-item.active { border-color: color-mix(in srgb, var(--signal) 40%, transparent); background: var(--signal-dim); }
+    .session-item .stitle { font-size: 0.82rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session-item .sdate { font-family: var(--sans); font-size: 0.7rem; color: var(--text-faint); margin-top: 0.2rem; direction: ltr; unicode-bidi: isolate; text-align: right; }
+    .session-item button { color: var(--text-faint); background: none; border: none; padding: 0.4rem; flex-shrink: 0; }
+    .session-item button:hover { color: var(--danger); }
+    .session-item button svg { width: 0.85rem; height: 0.85rem; }
+    .empty-sessions { text-align: center; color: var(--text-faint); font-size: 0.8rem; padding: 2rem 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 767px) {
+      .app-header { padding: 0.55rem 0.75rem; }
+      .brand-mark { width: 1.9rem; height: 1.9rem; }
+      .brand-name { font-size: 0.82rem; }
+      .brand-sub { display: none; }
+      .status-pill { font-size: 0.64rem; padding: 0.25rem 0.5rem; gap: 0.35rem; }
+      #headerModel { max-width: 5rem; }
+
+      /* ریل عمودی به نوار پایین (تب‌بار) تبدیل می‌شود */
+      .body-shell { flex-direction: column; }
+      .rail {
+        width: 100%; height: auto; flex-direction: row; align-items: stretch; justify-content: space-around;
+        border-left: none; border-top: 1px solid var(--border-soft);
+        padding: 0.3rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom));
+        gap: 0.15rem; order: 2;
+      }
+      .chat-column { order: 1; min-height: 0; }
+      .rail-btn {
+        flex-direction: column; width: auto; height: auto; flex: 1; min-height: 3rem;
+        gap: 0.15rem; padding: 0.35rem 0.25rem; border-radius: 10px;
+      }
+      .rail-label { display: block; font-size: 0.56rem; line-height: 1; white-space: nowrap; }
+      .rail-spacer { display: none; }
+      .rail-divider { display: none; }
+
+      #chatArea { padding: 0.9rem 0.75rem 0.6rem; }
+      .composer-wrap { padding: 0.5rem 0.75rem 0.65rem; }
+      .composer { gap: 0.35rem; padding: 0.4rem 0.4rem 0.4rem 0.5rem; }
+      .icon-btn, .icon-toggle { width: 2.35rem; height: 2.35rem; }
+      .icon-btn svg, .icon-toggle svg { width: 0.95rem; height: 0.95rem; }
+      .send-button { min-width: 3.1rem; padding: 0 0.7rem; }
+      .send-button span { display: none; }
+      .icon-btn, .send-button { min-height: 2.75rem; }
+
+      .message-bubble { max-width: 92%; font-size: 0.87rem; padding: 0.7rem 0.85rem; }
+      /* روی لمسی هاور معنا ندارد؛ دکمه‌های عمل همیشه قابل‌مشاهده و با اندازه‌ی لمسی‌ترند */
+      .message-actions { opacity: 0.85; }
+      .action-btn { padding: 0.5rem; }
+      .action-btn svg { width: 0.9rem; height: 0.9rem; }
+
+      #chatSidebar { width: 100%; }
+      .field select, .field textarea, .key-field input { min-height: 2.75rem; }
+      .drawer-body { padding: 1rem; gap: 1rem; }
+
+      .modal { padding: 0.6rem; align-items: flex-end; }
+      .modal-panel { width: 100%; max-height: min(85dvh, 42rem); border-radius: 16px 16px 0 0; }
+
+      select, input, textarea { font-size: 16px; }
+    }
+
+    @media (max-width: 360px) {
+      .rail-label { display: none; }
+      .rail-btn { min-height: 2.6rem; }
+    }
+  </style>
+</head>
+<body class="app-shell">
+  <div id="signalLine"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="12" r="2.4"></circle>
+          <circle cx="18" cy="6" r="2.4"></circle>
+          <circle cx="18" cy="18" r="2.4"></circle>
+          <path d="M8.2 11.1L15.8 6.9M8.2 12.9L15.8 17.1"></path>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="brand-name">AI Router <span style="color:var(--signal)">Pro</span></div>
+        <div class="brand-sub">v6 · مسیریاب چند-مدلی</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span id="headerStatusDot" class="status-dot"></span>
+      <span id="headerStatusText">در حال بررسی...</span>
+      <span style="color:var(--border)">|</span>
+      <span id="headerModel"></span>
+    </div>
+    <span id="tokenBadge" class="hidden"></span>
+  </header>
+
+  <div class="body-shell">
+
+    <!-- ستون چت -->
+    <main class="chat-column">
+      <div id="chatArea" class="custom-scrollbar"></div>
+
+      <div class="composer-wrap">
+        <div id="imagePreviewContainer" class="hidden">
+          <div class="wrap">
+            <button onclick="clearAttachment()" title="حذف عکس">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <img id="imagePreview" src="">
+          </div>
+        </div>
+        <div id="filePreviewContainer" class="hidden"></div>
+
+        <div class="composer">
+          <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.py,.log" class="hidden" onchange="handleFileSelect(event)">
+          <button onclick="document.getElementById('fileInput').click()" class="icon-btn" title="ارسال فایل یا عکس">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-8.9 8.9a5 5 0 01-7.1-7.1l9-9a3.5 3.5 0 014.9 4.9l-9 9a2 2 0 01-2.8-2.8l8.2-8.2"/></svg>
+          </button>
+          <label class="icon-toggle" title="جستجوی وب واقعی">
+            <input type="checkbox" id="webSearchToggle" onchange="onToolToggleChange()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </label>
+          <label class="icon-toggle" title="تولید تصویر (Pollinations)">
+            <input type="checkbox" id="imageGenToggle" onchange="onToolToggleChange()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10.5" r="1.4"/><path d="M21 15.5l-5-4.5-4 3.5-3-2.5-5 4"/></svg>
+          </label>
+          <textarea id="userInput" rows="1" dir="auto" autocomplete="off" placeholder="پیام یا توضیح عکس را بنویسید..."
+                 data-lpignore="true" data-1p-ignore="true" spellcheck="false"
+                 oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 150) + 'px';"
+                 onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
+          <button id="sendBtn" onclick="sendMessage()" class="send-button" title="ارسال پیام" aria-label="ارسال پیام">
+            <span>ارسال</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ریل کناری (دسکتاپ) / نوار پایین (موبایل) -->
+    <nav class="rail">
+      <button class="rail-btn" onclick="newSession()" title="جلسه جدید">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="rail-label">جدید</span>
+      </button>
+      <button class="rail-btn" onclick="toggleModal('sessionsModal')" title="جلسات گذشته">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <span class="rail-label">سابقه</span>
+      </button>
+      <button class="rail-btn" onclick="exportChat()" title="خروجی چت (TXT)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg>
+        <span class="rail-label">خروجی</span>
+      </button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" id="drawerToggleBtn" onclick="toggleSidebar()" title="تنظیمات کانال">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M9 12h11M4 18h13M19 18h1"/><circle cx="13" cy="6" r="1.8" fill="var(--surface)"/><circle cx="7" cy="12" r="1.8" fill="var(--surface)"/><circle cx="17" cy="18" r="1.8" fill="var(--surface)"/></svg>
+        <span class="rail-label">کانال</span>
+      </button>
+    </nav>
+
+    <!-- Overlay + کشوی تنظیمات کانال -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <aside id="chatSidebar" class="custom-scrollbar">
+      <div class="drawer-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M9 12h11M4 18h13M19 18h1"/></svg>
+          تنظیمات کانال
+        </h2>
+        <button onclick="toggleSidebar()" class="modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+
+        <div class="field">
+          <label class="field-label"><span>پوسته رنگی</span></label>
+          <div class="theme-switch" id="themeSwitch" role="group" aria-label="پوسته رنگی">
+            <button type="button" class="theme-opt" data-theme-value="dark" onclick="setTheme('dark')">تیره</button>
+            <button type="button" class="theme-opt" data-theme-value="light" onclick="setTheme('light')">روشن</button>
+            <button type="button" class="theme-opt" data-theme-value="sepia" onclick="setTheme('sepia')">مطالعه</button>
+            <button type="button" class="theme-opt" data-theme-value="dark-sepia" onclick="setTheme('dark-sepia')">شب‌مطالعه</button>
+          </div>
+        </div>
+
+        <button class="drawer-link-btn" onclick="toggleModal('settingsModal')">
+          <span class="dlb-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="3.2"/><path d="M9.8 13.2L19 4M15.5 7.5L18 10M18.5 4.5L21 7"/></svg>
+          </span>
+          <span class="dlb-text">
+            <span class="dlb-title">کلیدهای API</span>
+            <span class="dlb-sub">مدیریت کلیدهای هر سرویس‌دهنده</span>
+          </span>
+          <svg class="dlb-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+
+        <div class="field">
+          <label class="field-label"><span>سرویس‌دهنده</span></label>
+          <select id="providerSelect" onchange="loadDynamicModels(); saveSessionData();">
+            <option value="gemini">Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="groq">Groq</option>
+            <option value="huggingface">Hugging Face</option>
+            <option value="deepinfra">DeepInfra</option>
+            <option value="mistral">Mistral AI</option>
+            <option value="cohere">Cohere</option>
+            <option value="github">GitHub Models</option>
+            <option value="pollinations">Pollinations (تصویر)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>مدل</span></label>
+          <select id="modelSelect" onchange="updateModelStatus(); saveSessionData();"></select>
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>دستورالعمل سیستم</span></label>
+          <textarea id="systemPrompt" dir="auto" onchange="saveSessionData()" placeholder="شما یک دستیار هوشمند هستید..."></textarea>
+        </div>
+
+        <div class="drawer-section-title">پارامترهای تولید</div>
+
+        <div class="field">
+          <label class="field-label"><span>Temperature (خلاقیت)</span><span class="val" id="tempValue">0.7</span></label>
+          <input id="temperatureSlider" type="range" onchange="saveSessionData()" min="0" max="2" step="0.1" value="0.7" oninput="document.getElementById('tempValue').innerText = this.value">
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>Max Tokens</span><span class="val" id="maxTokensValue">2048</span></label>
+          <input id="maxTokensSlider" type="range" onchange="saveSessionData()" min="256" max="8192" step="256" value="2048" oninput="document.getElementById('maxTokensValue').innerText = this.value">
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>Top P</span><span class="val" id="topPValue">1.0</span></label>
+          <input id="topPSlider" type="range" onchange="saveSessionData()" min="0" max="1" step="0.05" value="1.0" oninput="document.getElementById('topPValue').innerText = this.value">
+        </div>
+
+        <button class="drawer-link-btn" onclick="saveCurrentAsDefault()" style="text-align:center; justify-content:center;">
+          <span class="dlb-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          </span>
+          <span class="dlb-text">
+            <span class="dlb-title">ذخیره به‌عنوان پیش‌فرض</span>
+            <span class="dlb-sub">چت‌های جدید با همین تنظیمات شروع می‌شوند</span>
+          </span>
+        </button>
+
+        <div class="drawer-section-title">خواندن صوتی پاسخ‌ها</div>
+
+        <div class="field">
+          <label class="field-label"><span>روش تبدیل متن به صوت</span></label>
+          <select id="ttsEngineSelect" onchange="updateTtsSetting('engine', this.value)">
+            <option value="browser">صدای مرورگر (رایگان و آنی)</option>
+            <option value="gemini">Gemini AI (کیفیت بالاتر، نیاز به کلید)</option>
+            <option value="azure">Microsoft Azure (صدای فارسی طبیعی، نیاز به کلید)</option>
+          </select>
+        </div>
+
+        <div id="ttsGeminiFields" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div class="field">
+            <label class="field-label"><span>مدل صوتی Gemini</span></label>
+            <select id="ttsGeminiModelSelect" onchange="updateTtsSetting('geminiModel', this.value)">
+              <option value="">ابتدا کلید Gemini را در تنظیمات وارد کنید</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label"><span>صدا</span></label>
+            <select id="ttsGeminiVoiceSelect" onchange="updateTtsSetting('geminiVoice', this.value)">
+              <option value="">ابتدا کلید Gemini را در تنظیمات وارد کنید</option>
+            </select>
+          </div>
+          <div class="drawer-note" style="padding-top:0; margin-top:0;">
+            کلیدهای Gemini از بخش «کلیدهای API» خونده می‌شن (همون‌جا می‌تونی چند کلید اضافه کنی)؛ همون‌ها برای چت و تولید صدا هر دو، به‌ترتیب چرخشی استفاده می‌شن.
+          </div>
+        </div>
+
+        <div id="ttsAzureFields" class="hidden" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div class="field">
+            <label class="field-label"><span>صدا (فارسی اول لیست است)</span></label>
+            <select id="ttsAzureVoiceSelect" onchange="updateTtsSetting('azureVoice', this.value)">
+              <option value="">ابتدا کلید و منطقه‌ی Azure را در تنظیمات وارد کنید</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="ttsBrowserFields" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div class="field">
+            <label class="field-label"><span>صدای مرورگر</span></label>
+            <select id="ttsBrowserVoiceSelect" onchange="updateTtsSetting('browserVoiceURI', this.value)">
+              <option value="">پیش‌فرض سیستم</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>سرعت پخش</span></label>
+          <select id="ttsRateSelect" onchange="updateTtsSetting('rate', this.value)">
+            <option value="0.75">۰.۷۵×</option>
+            <option value="1">۱× (عادی)</option>
+            <option value="1.25">۱.۲۵×</option>
+            <option value="1.5">۱.۵×</option>
+            <option value="2">۲×</option>
+          </select>
+        </div>
+
+        <div class="drawer-section-title">وضعیت جلسه</div>
+        <div class="info-row"><span>حجم کامل این جلسه</span><span id="sessionSizeInfo">--</span></div>
+        <div class="info-row"><span>مجموع توکن تخمینی</span><span id="sessionTokenInfo">--</span></div>
+
+        <div class="drawer-note">
+          فقط کلیدهای API بین مرورگرها سینک می‌شوند (در فضای ابری گوگل، مخصوص همین حساب). متن گفتگو، عکس‌ها و صداها فقط در همین مرورگر (به‌صورت محلی) ذخیره می‌مانند و به هیچ‌جای دیگری ارسال نمی‌شوند؛ پاک‌کردن اطلاعات مرورگر آن‌ها را هم پاک می‌کند.
+        </div>
+
+        <!-- لاگ سیستم: کم‌کاربرده، پس ته کشو و جمع‌شده -->
+        <div id="logFooter" class="drawer-log collapsed">
+          <div class="log-head" onclick="toggleLog()">
+            <span class="lbl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+              لاگ سیستم
+            </span>
+            <span id="logToggleIcon">▲</span>
+          </div>
+          <div id="logContent" class="custom-scrollbar hidden"></div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-panel custom-scrollbar">
+      <div class="modal-title">
+        <h2>کلیدهای API</h2>
+        <button onclick="toggleModal('settingsModal')" class="modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-note" style="margin-bottom:0.9rem;">
+        هر کلید رو در یک خط جدا وارد کن. اگه چند کلید برای یک سرویس‌دهنده بدی، درخواست‌ها (چه چت، چه تولید صدا) به‌ترتیب و چرخشی بین اون کلیدها تقسیم می‌شن — هر کلید سهمیه‌ی جدا داره.
+      </div>
+
+      <div class="key-field">
+        <label><span>Gemini API Key(s)</span><a href="https://aistudio.google.com/app/apikey" target="_blank">دریافت کلید</a></label>
+        <textarea id="geminiKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>OpenRouter API Key(s)</span><a href="https://openrouter.ai/keys" target="_blank">دریافت کلید</a></label>
+        <textarea id="openrouterKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>Groq API Key(s)</span><a href="https://console.groq.com/keys" target="_blank">دریافت کلید</a></label>
+        <textarea id="groqKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>Hugging Face Token(s)</span><a href="https://huggingface.co/settings/tokens" target="_blank">دریافت کلید</a></label>
+        <textarea id="huggingfaceKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>DeepInfra API Key(s)</span><a href="https://deepinfra.com/dash/api_keys" target="_blank">دریافت کلید</a></label>
+        <textarea id="deepinfraKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>Mistral API Key(s)</span><a href="https://console.mistral.ai/api-keys/" target="_blank">دریافت کلید</a></label>
+        <textarea id="mistralKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>Cohere API Key(s)</span><a href="https://dashboard.cohere.com/api-keys" target="_blank">دریافت کلید</a></label>
+        <textarea id="cohereKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>GitHub Token(s)</span><a href="https://github.com/settings/tokens" target="_blank">دریافت کلید</a></label>
+        <textarea id="githubKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+
+      <div style="margin: 1rem 0 0.7rem; padding-top: 0.9rem; border-top: 1px solid var(--border-soft);">
+        <div class="drawer-section-title" style="margin-bottom:0.6rem;">Microsoft Azure Speech (برای خواندن صوتی)</div>
+      </div>
+      <div class="key-field">
+        <label><span>Azure Speech Key(s)</span><a href="https://portal.azure.com" target="_blank">ساخت منبع در Azure</a></label>
+        <textarea id="azureSpeechKey" class="key-textarea" placeholder="هر خط یک کلید"></textarea>
+      </div>
+      <div class="key-field">
+        <label><span>Azure Speech Region</span></label>
+        <input id="azureSpeechRegion" type="text" placeholder="مثلا: eastus یا westeurope" dir="ltr">
+      </div>
+
+      <div class="modal-actions">
+        <button onclick="toggleModal('settingsModal')" class="btn-ghost">انصراف</button>
+        <button onclick="saveSettings()" class="btn-primary">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sessions Modal -->
+  <div id="sessionsModal" class="modal">
+    <div class="modal-panel custom-scrollbar">
+      <div class="modal-title">
+        <h2>جلسات گذشته</h2>
+        <button onclick="toggleModal('sessionsModal')" class="modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="sessionsList"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-panel" style="width:min(20rem,100%)">
+      <p id="confirmModalText" style="font-size:0.85rem; color:var(--text); margin:0 0 1.2rem; line-height:1.7;"></p>
+      <div class="modal-actions">
+        <button id="confirmModalCancel" class="btn-ghost">انصراف</button>
+        <button id="confirmModalOk" class="btn-danger">تایید</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============== آیکن‌های خطی مشترک (SVG) ============== */
+    const ICON = {
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
+      refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.1 0l2-2a5 5 0 00-7.1-7.1l-1 1"/><path d="M14 10a5 5 0 00-7.1 0l-2 2a5 5 0 007.1 7.1l1-1"/></svg>',
+      file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+      image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5-4 4-3-3-5 5"/></svg>',
+      chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+      speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19.5 6a9 9 0 010 12"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      skipBack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1015-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" font-family="sans-serif" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>',
+      skipForward: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 10-15-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" font-family="sans-serif" text-anchor="middle" fill="currentColor" stroke="none">10</text></svg>',
+      waveform: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12v0M7 9v6M11 5v14M15 9v6M19 12v0"/></svg>',
+      wand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M15 9h.01M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>',
+      playFromStart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16"/><path d="M8 6a1 1 0 011.5-.87l11 6a1 1 0 010 1.74l-11 6A1 1 0 018 18z" fill="currentColor" stroke="none"/></svg>',
+      chunkPlay: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.14v13.72a1 1 0 001.5.87l11-6.86a1 1 0 000-1.74l-11-6.86A1 1 0 008 5.14z"/></svg>',
+      chunkDone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" opacity="0.15"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>',
+      spinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 019 9" opacity="0.85"/></svg>'
+    };
+
+    let collapseOverrides = {};
+    const COLLAPSE_CHAR_THRESHOLD = 240;
+    const COLLAPSE_LINE_THRESHOLD = 4;
+    function isLongMessage(text) {
+      if (!text) return false;
+      const lines = (text.match(/\n/g) || []).length;
+      return text.length > COLLAPSE_CHAR_THRESHOLD || lines >= COLLAPSE_LINE_THRESHOLD;
+    }
+    function isCollapsedByDefault(role) { return role === 'user'; }
+    function isMessageCollapsed(id, role) {
+      return collapseOverrides.hasOwnProperty(id) ? collapseOverrides[id] : isCollapsedByDefault(role);
+    }
+
+    function detectMessageDirection(text) {
+      if (!text) return 'rtl';
+      const persianCount = (text.match(/[\u0600-\u06FF]/g) || []).length;
+      const latinCount = (text.match(/[A-Za-z]/g) || []).length;
+      if (persianCount === 0 && latinCount > 0) return 'ltr';
+      if (latinCount > persianCount * 2) return 'ltr';
+      return 'rtl';
+    }
+
+
+    let ttsSettings = {
+      engine: localStorage.getItem('ttsEngine') || 'browser',
+      geminiModel: localStorage.getItem('ttsGeminiModel') || 'gemini-2.5-flash-preview-tts',
+      geminiVoice: localStorage.getItem('ttsGeminiVoice') || 'Kore',
+      azureVoice: localStorage.getItem('ttsAzureVoice') || 'fa-IR-DilaraNeural',
+      browserVoiceURI: localStorage.getItem('ttsBrowserVoiceURI') || '',
+      rate: parseFloat(localStorage.getItem('ttsRate') || '1')
+    };
+
+    const TTS_SPEED_STEPS = [0.75, 1, 1.25, 1.5, 2];
+    const TTS_CHUNK_MAX_CHARS = 600;   // حداکثر کاراکتر هر تکه، برای پایداری روی پلن رایگان
+    const TTS_TOTAL_MAX_CHARS = 9000;  // سقف کل متن، برای جلوگیری از پردازش خیلی طولانی
+
+    let activeAudioMsgId = null;     // پیامی که الان صدا/گفتارش فعاله
+    let activeAudioMode = null;      // 'file' (Gemini/Azure) یا 'browser'
+    let sharedAudioEl = null;        // یک تگ <audio> مشترک برای پخش فایل‌های Gemini/Azure
+    let browserUtteranceQueue = [];  // صف جمله‌های باقیمانده برای Web Speech API
+    let browserUtteranceIndex = 0;
+
+    let playbackState = null;   // وضعیت پخش جاری تکه‌به‌تکه (کدوم تکه الان پخش می‌شه، تا کجا ادامه بده)
+    let buildState = null;      // وضعیت ساخت صوت جاری (کدوم پیام، در حال ساخت کدوم تکه، متوقف شده یا نه)
+
+    function ttsCacheKey() {
+      if (ttsSettings.engine === 'gemini') return 'gemini:' + ttsSettings.geminiModel + ':' + ttsSettings.geminiVoice;
+      if (ttsSettings.engine === 'azure') return 'azure:' + ttsSettings.azureVoice;
+      return 'browser:' + ttsSettings.browserVoiceURI + ':' + ttsSettings.rate;
+    }
+
+    function initTtsSettingsUI() {
+      const engineSel = document.getElementById('ttsEngineSelect');
+      const rateSel = document.getElementById('ttsRateSelect');
+      if (engineSel) engineSel.value = ttsSettings.engine;
+      if (rateSel) rateSel.value = String(ttsSettings.rate);
+
+      updateTtsFieldsVisibility();
+      populateBrowserVoices();
+      loadGeminiTTSOptions();
+      if (ttsSettings.engine === 'azure') loadAzureVoices();
+    }
+
+    function getKeyPool(providerName) {
+      const raw = localStorage.getItem(providerName + 'Key') || '';
+      return raw.split('\n').map(k => k.trim()).filter(Boolean);
+    }
+
+    function getNextKeyForProvider(providerName) {
+      const pool = getKeyPool(providerName);
+      if (!pool.length) return null;
+      const counterKey = providerName + 'KeyRotation';
+      let idx = parseInt(localStorage.getItem(counterKey) || '0', 10);
+      if (isNaN(idx)) idx = 0;
+      idx = idx % pool.length;
+      try { localStorage.setItem(counterKey, String((idx + 1) % pool.length)); } catch (e) {}
+      return { key: pool[idx], index: idx };
+    }
+
+    function updateTtsSetting(key, value) {
+      ttsSettings[key] = key === 'rate' ? parseFloat(value) : value;
+      const storageKeyMap = {
+        engine: 'ttsEngine', geminiModel: 'ttsGeminiModel', geminiVoice: 'ttsGeminiVoice', azureVoice: 'ttsAzureVoice',
+        browserVoiceURI: 'ttsBrowserVoiceURI', rate: 'ttsRate'
+      };
+      try { localStorage.setItem(storageKeyMap[key], value); } catch (e) {}
+      if (key === 'engine') {
+        updateTtsFieldsVisibility();
+        if (value === 'azure') loadAzureVoices();
+      }
+      if (key === 'rate' && activeAudioMode === 'file' && sharedAudioEl) sharedAudioEl.playbackRate = ttsSettings.rate;
+    }
+
+    function updateTtsFieldsVisibility() {
+      const geminiFields = document.getElementById('ttsGeminiFields');
+      const browserFields = document.getElementById('ttsBrowserFields');
+      const azureFields = document.getElementById('ttsAzureFields');
+      if (geminiFields) geminiFields.classList.toggle('hidden', ttsSettings.engine !== 'gemini');
+      if (browserFields) browserFields.classList.toggle('hidden', ttsSettings.engine !== 'browser');
+      if (azureFields) azureFields.classList.toggle('hidden', ttsSettings.engine !== 'azure');
+    }
+
+    function loadGeminiTTSOptions() {
+      const apiKey = getKeyPool('gemini')[0];
+      const modelSel = document.getElementById('ttsGeminiModelSelect');
+      const voiceSel = document.getElementById('ttsGeminiVoiceSelect');
+      if (!modelSel || !voiceSel) return;
+
+      if (!apiKey) {
+        modelSel.innerHTML = '<option value="">ابتدا کلید Gemini را در تنظیمات وارد کنید</option>';
+        voiceSel.innerHTML = '<option value="">ابتدا کلید Gemini را در تنظیمات وارد کنید</option>';
+        return;
+      }
+
+      modelSel.innerHTML = '<option value="">در حال دریافت مدل‌ها...</option>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.success && res.models.length) {
+            modelSel.innerHTML = '';
+            res.models.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.id; opt.textContent = m.name;
+              modelSel.appendChild(opt);
+            });
+            if ([...modelSel.options].some(o => o.value === ttsSettings.geminiModel)) {
+              modelSel.value = ttsSettings.geminiModel;
+            } else {
+              ttsSettings.geminiModel = modelSel.options[0].value;
+              try { localStorage.setItem('ttsGeminiModel', ttsSettings.geminiModel); } catch (e) {}
+            }
+          } else {
+            modelSel.innerHTML = '<option value="">خطا در دریافت مدل‌ها</option>';
+            addLog('TTS', 'خطای مدل‌های صوتی Gemini: ' + (res.error || 'نامشخص'), 'ERROR');
+          }
+        })
+        .withFailureHandler(function(err) {
+          modelSel.innerHTML = '<option value="">خطای ارتباط با سرور</option>';
+          addLog('TTS', 'خطای سرور: ' + (err.message || err), 'ERROR');
+        })
+        .fetchGeminiTTSModels(apiKey);
+
+      voiceSel.innerHTML = '<option value="">در حال دریافت صداها...</option>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.success && res.models.length) {
+            voiceSel.innerHTML = '';
+            res.models.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.id; opt.textContent = m.name;
+              voiceSel.appendChild(opt);
+            });
+            if ([...voiceSel.options].some(o => o.value === ttsSettings.geminiVoice)) {
+              voiceSel.value = ttsSettings.geminiVoice;
+            } else {
+              ttsSettings.geminiVoice = voiceSel.options[0].value;
+              try { localStorage.setItem('ttsGeminiVoice', ttsSettings.geminiVoice); } catch (e) {}
+            }
+          } else {
+            voiceSel.innerHTML = '<option value="">خطا در دریافت صداها</option>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          voiceSel.innerHTML = '<option value="">خطای ارتباط با سرور</option>';
+        })
+        .fetchGeminiTTSVoices();
+    }
+
+    /* ---------- Azure: دریافت لیست صدا از بک‌اند (فارسی اول لیست) ---------- */
+    function loadAzureVoices() {
+      const select = document.getElementById('ttsAzureVoiceSelect');
+      if (!select) return;
+      const apiKey = getKeyPool('azureSpeech')[0];
+      const region = (localStorage.getItem('azureSpeechRegion') || '').trim();
+
+      if (!apiKey || !region) {
+        select.innerHTML = '<option value="">ابتدا کلید و منطقه‌ی Azure را در تنظیمات وارد کنید</option>';
+        return;
+      }
+
+      select.innerHTML = '<option value="">در حال دریافت لیست صداها...</option>';
+      addLog('AZURE', 'دریافت لیست صداهای Azure...', 'INFO');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.success && res.models.length) {
+            select.innerHTML = '';
+            res.models.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.id; opt.textContent = m.name;
+              select.appendChild(opt);
+            });
+            if ([...select.options].some(o => o.value === ttsSettings.azureVoice)) {
+              select.value = ttsSettings.azureVoice;
+            } else if (select.options.length) {
+              ttsSettings.azureVoice = select.options[0].value;
+              try { localStorage.setItem('ttsAzureVoice', ttsSettings.azureVoice); } catch (e) {}
+            }
+            addLog('AZURE', res.models.length + ' صدا دریافت شد', 'SUCCESS');
+          } else {
+            select.innerHTML = '<option value="">خطا در دریافت لیست صداها</option>';
+            addLog('AZURE', 'خطا: ' + (res.error || 'نامشخص'), 'ERROR');
+          }
+        })
+        .withFailureHandler(function(err) {
+          select.innerHTML = '<option value="">خطای ارتباط با سرور</option>';
+          addLog('AZURE', 'خطای سرور: ' + (err.message || err), 'ERROR');
+        })
+        .fetchAzureVoices(apiKey, region);
+    }
+
+    function populateBrowserVoices() {
+      const select = document.getElementById('ttsBrowserVoiceSelect');
+      if (!select || !('speechSynthesis' in window)) return;
+      const voices = speechSynthesis.getVoices();
+      if (!voices.length) return; // مرورگر ممکنه دیرتر لود کنه؛ onvoiceschanged دوباره صدا می‌زنه
+      select.innerHTML = '<option value="">پیش‌فرض سیستم</option>';
+      voices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = v.name + ' (' + v.lang + ')';
+        select.appendChild(opt);
+      });
+      if (ttsSettings.browserVoiceURI) select.value = ttsSettings.browserVoiceURI;
+    }
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = populateBrowserVoices;
+    }
+
+    async function toggleListen(id) {
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+
+      if (ttsSettings.engine === 'browser') {
+        if (activeAudioMsgId === id && activeAudioMode === 'browser') {
+          if (speechSynthesis.paused) { speechSynthesis.resume(); updatePlayButtonIcon(id, true); }
+          else if (speechSynthesis.speaking) { speechSynthesis.pause(); updatePlayButtonIcon(id, false); }
+          return;
+        }
+        stopAllAudio();
+        playBrowserSpeech(msg);
+        return;
+      }
+
+      if (buildState && buildState.msgId === id && !buildState.stopped) {
+        stopBuildAudio();
+        return;
+      }
+
+      if (activeAudioMsgId === id && activeAudioMode === 'file') {
+        const el = getSharedAudioEl();
+        if (el.paused) el.play(); else el.pause();
+        updatePlayButtonIcon(id, !el.paused);
+        return;
+      }
+
+      stopAllAudio();
+      const chunks = ensureTtsChunks(msg);
+      const allDone = chunks.every(c => c.status === 'done');
+
+      if (allDone) {
+        addLog('TTS', 'پخش از ابتدای پیام #' + id, 'INFO');
+        playFromChunk(msg, 0);
+      } else {
+        addLog('TTS', 'شروع ساخت صوت برای پیام #' + id, 'INFO');
+        buildAudioSequential(msg, /* autoPlayFromStart */ true);
+      }
+    }
+
+    // دکمه‌ی «پخش از اول» کنار دکمه‌ی ساخت — همیشه از تکه‌ی صفر شروع می‌کند
+    // (بدون اینکه ساخت را دست بزند)؛ اگر تکه‌ی صفر هنوز ساخته نشده، اول آن را می‌سازد.
+    async function playFromStart(id) {
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+      stopAllAudio();
+      const chunks = ensureTtsChunks(msg);
+      if (chunks[0] && chunks[0].status === 'done') {
+        playFromChunk(msg, 0);
+      } else {
+        buildAudioSequential(msg, true);
+      }
+    }
+
+    // با کلیک روی دکمه‌ی پلیِ کنار یک تکه‌ی خاص در متن پیام صدا زده می‌شود.
+    async function playChunkTapped(id, chunkIndex) {
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+      stopAllAudio();
+      const chunks = ensureTtsChunks(msg);
+      const chunk = chunks[chunkIndex];
+      if (!chunk) return;
+
+      if (chunk.status === 'done') {
+        addLog('TTS', 'پخش از تکه‌ی ' + (chunkIndex + 1) + ' پیام #' + id, 'INFO');
+        playFromChunk(msg, chunkIndex);
+      } else {
+        // این تکه هنوز ساخته نشده: ساخت را (فقط از همین تکه به بعد) شروع می‌کن؛
+        // خودِ ساخت وقتی به این تکه رسید و آماده‌اش کرد، پخش را خودکار شروع می‌کند.
+        addLog('TTS', 'تکه‌ی ' + (chunkIndex + 1) + ' هنوز ساخته نشده؛ شروع ساخت از همینجا...', 'INFO');
+        buildAudioSequential(msg, true, chunkIndex);
+      }
+    }
+
+    async function buildAudioSequential(msg, autoPlayWhenReady, fromIndex) {
+      const chunks = ensureTtsChunks(msg);
+      const engine = ttsSettings.engine;
+
+      buildState = { msgId: msg.id, stopped: false, playScheduled: false };
+      renderInlinePlayerControls(msg.id, 'file');
+      setBuildButtonState(msg.id, 'building');
+
+      let playTriggered = false;
+      const startAt = (typeof fromIndex === 'number') ? fromIndex : chunks.findIndex(c => c.status !== 'done');
+      const beginAt = startAt === -1 ? chunks.length : startAt;
+
+      for (let i = beginAt; i < chunks.length; i++) {
+        if (!buildState || buildState.stopped || buildState.msgId !== msg.id) {
+          addLog('TTS', 'ساخت صوت متوقف شد (تکه‌ی ' + (i + 1) + ' از ' + chunks.length + ')', 'WARN');
+          setBuildButtonState(msg.id, 'partial');
+          return;
+        }
+        if (chunks[i].status === 'done') {
+          if (autoPlayWhenReady && !playTriggered && i === beginAt) {
+            playTriggered = true;
+            playFromChunk(msg, i);
+          }
+          continue;
+        }
+
+        addLog('TTS', 'در حال ساخت تکه‌ی ' + (i + 1) + ' از ' + chunks.length + ' (پیام #' + msg.id + ')...', 'INFO');
+        updateChunkMarkerState(msg.id, i, 'building');
+
+        if (!chunks[i].text || !chunks[i].text.trim()) {
+          chunks[i].audioBase64 = '';
+          chunks[i].audioMime = 'audio/pcm';
+          chunks[i].status = 'done';
+          saveSessionData();
+          updateChunkMarkerState(msg.id, i, 'done');
+          if (autoPlayWhenReady && !playTriggered && i === beginAt) {
+            // تکه‌ی خالی قابل پخش نیست؛ مستقیم برو سراغ تکه‌ی بعدی برای پخش
+          } else {
+            notifyChunkReadyForPlayback(msg.id, i);
+          }
+          continue;
+        }
+
+        const res = await fetchOneTTSChunk_(engine, chunks[i].text, msg.id);
+
+        if (res.cancelled || !buildState || buildState.stopped || buildState.msgId !== msg.id) {
+          addLog('TTS', 'ساخت صوت متوقف شد (تکه‌ی ' + (i + 1) + ' از ' + chunks.length + ')', 'WARN');
+          updateChunkMarkerState(msg.id, i, chunks[i].status === 'done' ? 'done' : 'pending');
+          setBuildButtonState(msg.id, 'partial');
+          return;
+        }
+
+        if (res.success) {
+          chunks[i].audioBase64 = res.pcmBase64;
+          chunks[i].audioMime = 'audio/pcm';
+          chunks[i].status = 'done';
+          saveSessionData();
+          updateChunkMarkerState(msg.id, i, 'done');
+          const attemptNote = res.attempt > 1 ? (' (بعد از ' + res.attempt + ' تلاش)') : '';
+          addLog('TTS', 'تکه‌ی ' + (i + 1) + ' با کلید #' + (res.keyIndex + 1) + ' آماده شد' + attemptNote, 'SUCCESS');
+
+          if (autoPlayWhenReady && !playTriggered) {
+            playTriggered = true;
+            playFromChunk(msg, i);
+          } else {
+            // اگه پخشی از قبل در جریان بود و دقیقاً منتظر همین تکه بود (نه اینکه
+            // خودمون داریم پخش رو شروع می‌کنیم)، بهش خبر می‌دیم تا ادامه پیدا کنه.
+            notifyChunkReadyForPlayback(msg.id, i);
+          }
+        } else {
+          chunks[i].status = 'error';
+          updateChunkMarkerState(msg.id, i, 'error');
+          const keyNote = (res.keyIndex !== null && res.keyIndex !== undefined) ? (' (آخرین تلاش با کلید #' + (res.keyIndex + 1) + ', مجموعاً ' + res.attempt + ' تلاش)') : '';
+          addLog('TTS', 'خطا در ساخت تکه‌ی ' + (i + 1) + keyNote + ': ' + res.error, 'ERROR');
+          showToast('ساخت صوت با خطا متوقف شد: ' + res.error, 'error');
+          setBuildButtonState(msg.id, 'partial');
+          buildState = null;
+          return;
+        }
+      }
+
+      addLog('TTS', 'ساخت صوت پیام #' + msg.id + ' کامل شد (' + chunks.length + ' تکه)', 'SUCCESS');
+      if (msg.ttsChunksTruncated) showToast('متن خیلی طولانی بود؛ فقط بخش ابتدایی ساخته شد', 'info');
+      setBuildButtonState(msg.id, 'done');
+      buildState = null;
+    }
+
+    function stopBuildAudio() {
+      if (buildState) {
+        buildState.stopped = true;
+        const id = buildState.msgId;
+        addLog('TTS', 'درخواست توقف ساخت صوت (پیام #' + id + ')', 'WARN');
+      }
+    }
+
+    const TTS_MAX_ATTEMPTS_PER_CHUNK = 4;         // حداکثر تعداد تلاش (شامل تلاش اول) برای یک تکه
+    const TTS_RETRY_BACKOFF_MS = [1000, 2500, 5000]; // فاصله‌ی قبل از تلاش دوم/سوم/چهارم
+
+    function isRetriableTTSError_(errMsg) {
+      const msg = (errMsg || '').toLowerCase();
+      return /denied access|contact support|internal|unavailable|deadline|timeout|500|502|503|504|429|rate limit|overloaded|busy/.test(msg);
+    }
+
+    async function fetchOneTTSChunk_(engine, text, msgId) {
+      let lastError = null;
+      let lastKeyIndex = null;
+
+      for (let attempt = 1; attempt <= TTS_MAX_ATTEMPTS_PER_CHUNK; attempt++) {
+        if (buildState && buildState.msgId === msgId && buildState.stopped) {
+          return { success: false, error: 'ساخت صوت توسط کاربر متوقف شد', cancelled: true };
+        }
+
+        const next = getNextKeyForProvider(engine === 'azure' ? 'azureSpeech' : 'gemini');
+        if (!next) {
+          return { success: false, error: (engine === 'azure' ? 'کلید Azure Speech‌ای' : 'کلید Gemini‌ای') + ' تنظیم نشده', keyIndex: null, attempt: attempt };
+        }
+        lastKeyIndex = next.index;
+
+        if (attempt > 1) {
+          const wait = TTS_RETRY_BACKOFF_MS[Math.min(attempt - 2, TTS_RETRY_BACKOFF_MS.length - 1)];
+          addLog('TTS', 'تلاش ' + attempt + ' از ' + TTS_MAX_ATTEMPTS_PER_CHUNK + ' با کلید #' + (next.index + 1) + ' (بعد از ' + (wait / 1000) + ' ثانیه صبر)...', 'WARN');
+          await new Promise(r => setTimeout(r, wait));
+          if (buildState && buildState.msgId === msgId && buildState.stopped) {
+            return { success: false, error: 'ساخت صوت توسط کاربر متوقف شد', cancelled: true };
+          }
+        }
+
+        const res = await callTTSApiOnce_(engine, text, next);
+
+        if (res.success) {
+          return { success: true, pcmBase64: res.pcmBase64, keyIndex: next.index, attempt: attempt };
+        }
+
+        lastError = res.error;
+        if (!isRetriableTTSError_(res.error)) {
+          // خطای دائمی (مثلاً کلید نامعتبر)؛ تلاش مجدد فایده‌ای ندارد.
+          return { success: false, error: res.error, keyIndex: next.index, attempt: attempt, permanent: true };
+        }
+        addLog('TTS', 'خطای گذرا با کلید #' + (next.index + 1) + ' (تلاش ' + attempt + '): ' + res.error, 'WARN');
+      }
+
+      return { success: false, error: lastError, keyIndex: lastKeyIndex, attempt: TTS_MAX_ATTEMPTS_PER_CHUNK, exhausted: true };
+    }
+
+    // یک تلاش خام (بدون retry) برای تبدیل متن به صدا با یک کلید مشخص.
+    function callTTSApiOnce_(engine, text, keyInfo) {
+      return new Promise((resolve) => {
+        if (engine === 'gemini') {
+          google.script.run
+            .withSuccessHandler(res => resolve(res.success ? { success: true, pcmBase64: res.pcmBase64 } : { success: false, error: res.error }))
+            .withFailureHandler(err => resolve({ success: false, error: 'خطای شبکه/سرور: ' + ((err && err.message) || String(err)) }))
+            .synthesizeSpeechChunkOnly(text, keyInfo.key, keyInfo.index, ttsSettings.geminiVoice, ttsSettings.geminiModel);
+        } else if (engine === 'azure') {
+          const region = (localStorage.getItem('azureSpeechRegion') || '').trim();
+          google.script.run
+            .withSuccessHandler(res => resolve(res.success ? { success: true, pcmBase64: res.pcmBase64 } : { success: false, error: res.error }))
+            .withFailureHandler(err => resolve({ success: false, error: 'خطای شبکه/سرور: ' + ((err && err.message) || String(err)) }))
+            .synthesizeSpeechAzureChunkOnly(text, keyInfo.key, region, ttsSettings.azureVoice, keyInfo.index);
+        } else {
+          resolve({ success: false, error: 'موتور صوتی نامعتبر' });
+        }
+      });
+    }
+
+    /* ---------- پخش صف تکه‌ها، از یک نقطه‌ی مشخص تا انتهای متن ----------
+       اگر به تکه‌ای برسد که هنوز ساخته نشده، صبر می‌کند (و اگر ساخت هم در
+       حال اجرا نیست، خودش شروعش می‌کند) — یعنی پخش هیچ‌وقت وسط کار قطع
+       نمی‌شود، فقط ممکنه چند لحظه صبر کنه تا تکه‌ی بعدی آماده بشه.
+    */
+    function playFromChunk(msg, startIndex) {
+      playbackState = { msgId: msg.id, currentIndex: startIndex, cancelled: false };
+      activeAudioMsgId = msg.id;
+      activeAudioMode = 'file';
+      renderInlinePlayerControls(msg.id, 'file');
+      setBuildButtonState(msg.id, msg.ttsChunks.every(c => c.status === 'done') ? 'done' : 'partial');
+      playChunkAtIndex(startIndex);
+    }
+
+    function playChunkAtIndex(index) {
+      const state = playbackState;
+      if (!state || state.cancelled) return;
+      const msg = chatHistory.find(m => m.id === state.msgId);
+      if (!msg) return;
+      const chunk = msg.ttsChunks && msg.ttsChunks[index];
+
+      if (!chunk) { finishPlayback(); return; }
+
+      if (chunk.status !== 'done') {
+        // این تکه هنوز آماده نیست؛ اگه ساختی در حال اجرا برای همین پیام نیست، خودمون شروعش می‌کنیم.
+        updateChunkMarkerState(msg.id, index, chunk.status === 'error' ? 'error' : 'building');
+        if (chunk.status === 'error') {
+          showToast('تکه‌ی ' + (index + 1) + ' با خطا مواجه شده؛ برای تلاش مجدد دکمه‌ی ساخت را بزنید', 'error');
+          onAudioEnded(state.msgId);
+          return;
+        }
+        if (!buildState || buildState.msgId !== msg.id || buildState.stopped) {
+          buildAudioSequential(msg, false, index);
+        }
+        setListenButtonLoading(msg.id, true);
+        return; // به‌محض آماده شدن این تکه، buildAudioSequential از طریق
+                // notifyChunkReadyForPlayback دوباره همین تابع را صدا می‌زند.
+      }
+
+      // تکه‌ای که متن قابل‌خواندنی نداشت (مثلاً فقط یک بلوک کد بود) با صدای خالی
+      // done شده؛ پخشش بی‌معنی است، پس بدون توقف مستقیم می‌ریم سراغ تکه‌ی بعدی.
+      if (!chunk.audioBase64) {
+        state.currentIndex = index + 1;
+        playChunkAtIndex(state.currentIndex);
+        return;
+      }
+
+      setListenButtonLoading(msg.id, false);
+      updateChunkMarkerState(msg.id, index, 'done');
+      highlightActiveChunk(msg.id, index);
+
+      const pcmBytes = base64ToUint8Array(chunk.audioBase64);
+      const wavBytes = buildWavFromPcm(pcmBytes, 24000, 1, 16);
+      const el = getSharedAudioEl();
+      el.src = 'data:audio/wav;base64,' + uint8ArrayToBase64(wavBytes);
+      el.playbackRate = ttsSettings.rate;
+      el.play();
+      updatePlayButtonIcon(msg.id, true);
+    }
+
+    // وقتی یک تکه (که پخش منتظرش بود) از buildAudioSequential آماده می‌شود، این
+    // تابع را صدا می‌زنیم تا اگر پخش دقیقاً منتظر همین تکه بود، ادامه پیدا کند.
+    function notifyChunkReadyForPlayback(msgId, index) {
+      const state = playbackState;
+      if (state && !state.cancelled && state.msgId === msgId && state.currentIndex === index) {
+        playChunkAtIndex(index);
+      }
+    }
+
+    function onSharedAudioEndedForChunk() {
+      const state = playbackState;
+      if (!state || state.cancelled) { onAudioEnded(activeAudioMsgId); return; }
+      state.currentIndex++;
+      const msg = chatHistory.find(m => m.id === state.msgId);
+      if (!msg || !msg.ttsChunks || state.currentIndex >= msg.ttsChunks.length) {
+        finishPlayback();
+        return;
+      }
+      playChunkAtIndex(state.currentIndex);
+    }
+
+    function finishPlayback() {
+      const state = playbackState;
+      if (state) {
+        addLog('TTS', 'پخش پیام #' + state.msgId + ' به پایان رسید', 'INFO');
+        onAudioEnded(state.msgId);
+      }
+      playbackState = null;
+    }
+
+    function ensureTtsChunks(msg) {
+      const key = ttsCacheKey();
+      if (msg.ttsChunks && msg.ttsChunks.length && msg.ttsChunksKey === key) return msg.ttsChunks;
+
+      let rawText = (msg.text || '').trim();
+      let truncated = false;
+      if (rawText.length > TTS_TOTAL_MAX_CHARS) {
+        rawText = rawText.substring(0, TTS_TOTAL_MAX_CHARS);
+        truncated = true;
+      }
+      const rawChunks = splitTextForTTSJS(rawText, TTS_CHUNK_MAX_CHARS);
+      msg.ttsChunks = rawChunks.map(function(t) {
+        const cleanForSpeech = stripMarkdownForSpeechJS(t);
+        return { text: cleanForSpeech, rawText: t, audioBase64: null, audioMime: null, status: 'pending' };
+      });
+      msg.ttsChunksKey = key;
+      msg.ttsChunksTruncated = truncated;
+      saveSessionData();
+      return msg.ttsChunks;
+    }
+
+    function renderChunkedMessageHtml(msg) {
+      const chunks = ensureTtsChunks(msg);
+      return chunks.map(function(chunk, i) {
+        const markerState = chunk.status === 'done' ? 'chunk-done' : (chunk.status === 'error' ? 'chunk-error' : '');
+        const markerIcon = ICON.chunkPlay;
+        const markerTitle = chunk.status === 'done' ? 'پخش از اینجا' : (chunk.status === 'error' ? 'خطا در ساخت — دوباره امتحان کنید' : 'ساخت و پخش از اینجا');
+        const marker = `<button type="button" class="tts-chunk-marker ${markerState}" id="tts-chunk-${msg.id}-${i}" onclick="playChunkTapped(${msg.id}, ${i})" title="${markerTitle}">${markerIcon}</button>`;
+        const html = parseMarkdown(chunk.rawText);
+        return `<span class="tts-chunk-block" data-chunk-index="${i}">${marker}<span class="tts-chunk-text">${html}</span></span>`;
+      }).join('');
+    }
+
+    function formatAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    }
+
+    function getSharedAudioEl() {
+      if (!sharedAudioEl) {
+        sharedAudioEl = document.createElement('audio');
+        sharedAudioEl.style.display = 'none';
+        document.body.appendChild(sharedAudioEl);
+        sharedAudioEl.addEventListener('timeupdate', onSharedAudioTimeUpdate);
+        sharedAudioEl.addEventListener('loadedmetadata', onSharedAudioTimeUpdate);
+        sharedAudioEl.addEventListener('ended', function() {
+          if (playbackState && playbackState.msgId === activeAudioMsgId && !playbackState.cancelled) {
+            onSharedAudioEndedForChunk();
+          } else {
+            onAudioEnded(activeAudioMsgId);
+          }
+        });
+      }
+      return sharedAudioEl;
+    }
+
+    /* ---------- ابزارهای صوتی سمت مرورگر: base64 <-> PCM <-> WAV ---------- */
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function uint8ArrayToBase64(bytes) {
+      let binary = '';
+      const chunkSize = 0x8000; // جلوگیری از سرریز آرگومان روی آرایه‌های خیلی بزرگ
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function buildWavFromPcm(pcmBytes, sampleRate, numChannels, bitsPerSample) {
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const dataSize = pcmBytes.length;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+      function writeString(offset, str) { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return new Uint8Array(buffer);
+    }
+
+    function mergePcmChunks(pcmArrays) {
+      let total = 0;
+      pcmArrays.forEach(a => total += a.length);
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      pcmArrays.forEach(a => { merged.set(a, offset); offset += a.length; });
+      return merged;
+    }
+
+    /* ---------- حذف نشانه‌گذاری مارک‌داون قبل از خواندن (برای ارسال به TTS، نه برای نمایش) ---------- */
+    function stripMarkdownForSpeechJS(text) {
+      return text
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/(\*\*|__)(.*?)\1/g, '$2')
+        .replace(/(\*|_)(.*?)\1/g, '$2')
+        .replace(/^\s*[-*+]\s+/gm, '')
+        .replace(/^\s*\d+\.\s+/gm, '')
+        .replace(/>\s?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function splitTextForTTSJS(text, maxChars) {
+      const trimmed = (text || '').trim();
+      if (!trimmed) return [];
+      if (trimmed.length <= maxChars) return [trimmed];
+
+      const paragraphs = trimmed.split(/\n{2,}/);
+      const chunks = [];
+      let current = '';
+
+      function flush() {
+        if (current.trim()) chunks.push(current);
+        current = '';
+      }
+
+      for (let para of paragraphs) {
+        if (!para.trim()) continue;
+        const candidate = current ? current + '\n\n' + para : para;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+          continue;
+        }
+        // پاراگراف جدید باعث سرریز می‌شه: اول هرچی تا الان جمع شده رو flush کن
+        flush();
+        if (para.length <= maxChars) {
+          current = para;
+          continue;
+        }
+        // خودِ این یک پاراگراف هم بزرگ‌تر از maxChars است؛ سر مرز جمله بشکن
+        const sentences = para.match(/[^.!?؟۔\n]+[.!?؟۔]*\n?/g) || [para];
+        for (let raw of sentences) {
+          if ((current + raw).length > maxChars && current) { flush(); }
+          current += raw;
+          while (current.length > maxChars) {
+            chunks.push(current.substring(0, maxChars));
+            current = current.substring(maxChars);
+          }
+        }
+      }
+      flush();
+      return chunks;
+    }
+
+    /* ---------- صدای مرورگر (Web Speech API) ---------- */
+    function playBrowserSpeech(msg) {
+      if (!('speechSynthesis' in window)) {
+        showToast('مرورگر شما از خواندن صوتی پشتیبانی نمی‌کند', 'error');
+        return;
+      }
+      const plain = msg.text.replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>]/g, '');
+      const sentences = (plain.match(/[^.!?؟۔\n]+[.!?؟۔]*/g) || [plain]).map(s => s.trim()).filter(Boolean);
+      if (!sentences.length) { showToast('متنی برای خواندن وجود ندارد', 'error'); return; }
+
+      browserUtteranceQueue = sentences;
+      browserUtteranceIndex = 0;
+      activeAudioMsgId = msg.id;
+      activeAudioMode = 'browser';
+      renderInlinePlayerControls(msg.id, 'browser');
+      updatePlayButtonIcon(msg.id, true);
+      speakNextBrowserChunk();
+    }
+
+    function speakNextBrowserChunk() {
+      if (browserUtteranceIndex >= browserUtteranceQueue.length) {
+        onAudioEnded(activeAudioMsgId);
+        return;
+      }
+      const text = browserUtteranceQueue[browserUtteranceIndex];
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = ttsSettings.rate;
+      if (ttsSettings.browserVoiceURI) {
+        const voice = speechSynthesis.getVoices().find(v => v.voiceURI === ttsSettings.browserVoiceURI);
+        if (voice) utter.voice = voice;
+      }
+      utter.onend = function() { browserUtteranceIndex++; speakNextBrowserChunk(); };
+      utter.onerror = function() { browserUtteranceIndex++; speakNextBrowserChunk(); };
+      speechSynthesis.speak(utter);
+    }
+
+    /* ---------- توقف / وضعیت پخش ----------
+       فقط پخش را متوقف می‌کند؛ اگر ساخت صوت (buildAudioSequential) برای پیام
+       دیگری در حال اجراست، دست‌نخورده در پس‌زمینه ادامه پیدا می‌کند — چون
+       این دو (پخش و ساخت) کاملاً مستقل از هم‌اند.
+    */
+    function stopAllAudio() {
+      if (playbackState) playbackState.cancelled = true;
+      if (activeAudioMode === 'file' && sharedAudioEl) {
+        sharedAudioEl.pause();
+        sharedAudioEl.currentTime = 0;
+      }
+      if (activeAudioMode === 'browser') {
+        speechSynthesis.cancel();
+        browserUtteranceQueue = [];
+        browserUtteranceIndex = 0;
+      }
+      if (activeAudioMsgId !== null) {
+        updatePlayButtonIcon(activeAudioMsgId, false);
+        removeInlinePlayerControls(activeAudioMsgId);
+      }
+      activeAudioMsgId = null;
+      activeAudioMode = null;
+      playbackState = null;
+    }
+
+    function onAudioEnded(id) {
+      if (id !== null) updatePlayButtonIcon(id, false);
+      removeInlinePlayerControls(id);
+      activeAudioMsgId = null;
+      activeAudioMode = null;
+    }
+    
+    function onSharedAudioTimeUpdate() {
+      if (activeAudioMsgId === null || activeAudioMode !== 'file' || !playbackState) return;
+      const el = sharedAudioEl;
+      const msg = chatHistory.find(m => m.id === activeAudioMsgId);
+      if (!msg) return;
+
+      const totalDuration = getTotalChunksDurationSec(msg);
+      const elapsedBefore = getElapsedDurationBeforeChunk(msg, playbackState.currentIndex);
+      const currentElapsed = elapsedBefore + (isFinite(el.currentTime) ? el.currentTime : 0);
+
+      const seek = document.getElementById('tts-seek-' + activeAudioMsgId);
+      const timeLabel = document.getElementById('tts-time-' + activeAudioMsgId);
+      if (seek && totalDuration > 0) seek.value = (currentElapsed / totalDuration) * 100;
+      if (timeLabel) timeLabel.textContent = formatAudioTime(currentElapsed) + ' / ' + formatAudioTime(totalDuration);
+    }
+
+    function estimatePcmDurationSec(base64) {
+      if (!base64) return 0;
+      // هر ۴ کاراکتر base64 معادل ۳ بایت خام است (با کسر padding انتهایی)
+      let len = base64.length;
+      let padding = 0;
+      if (base64.endsWith('==')) padding = 2; else if (base64.endsWith('=')) padding = 1;
+      const byteLength = Math.floor((len * 3) / 4) - padding;
+      return byteLength / (24000 * 2); // sampleRate(24000) × bytesPerSample(2) × channels(1)
+    }
+
+    function getTotalChunksDurationSec(msg) {
+      if (!msg.ttsChunks) return 0;
+      return msg.ttsChunks.reduce((sum, c) => sum + (c.status === 'done' ? estimatePcmDurationSec(c.audioBase64) : 0), 0);
+    }
+
+    function getElapsedDurationBeforeChunk(msg, index) {
+      if (!msg.ttsChunks) return 0;
+      let sum = 0;
+      for (let i = 0; i < index; i++) {
+        sum += msg.ttsChunks[i].status === 'done' ? estimatePcmDurationSec(msg.ttsChunks[i].audioBase64) : 0;
+      }
+      return sum;
+    }
+
+    function locateChunkForTime(msg, targetSec) {
+      if (!msg.ttsChunks) return { index: 0, offset: 0 };
+      let acc = 0;
+      for (let i = 0; i < msg.ttsChunks.length; i++) {
+        const dur = msg.ttsChunks[i].status === 'done' ? estimatePcmDurationSec(msg.ttsChunks[i].audioBase64) : 0;
+        if (targetSec <= acc + dur || i === msg.ttsChunks.length - 1) {
+          return { index: i, offset: Math.max(0, targetSec - acc) };
+        }
+        acc += dur;
+      }
+      return { index: 0, offset: 0 };
+    }
+
+    function seekAudio(id, percent) {
+      if (activeAudioMsgId !== id || activeAudioMode !== 'file' || !playbackState) return;
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+      const total = getTotalChunksDurationSec(msg);
+      if (!total) return;
+      const targetSec = (percent / 100) * total;
+      const { index, offset } = locateChunkForTime(msg, targetSec);
+
+      if (index === playbackState.currentIndex) {
+        sharedAudioEl.currentTime = offset; // همون تکه‌ی جاری؛ فقط جابه‌جایی داخل همون فایل صوتی
+      } else if (msg.ttsChunks[index] && msg.ttsChunks[index].status === 'done') {
+        playbackState.currentIndex = index;
+        playChunkAtIndex(index);
+        // بعد از لود شدن فایل تکه‌ی جدید، به نقطه‌ی داخلیِ درست هم می‌پریم
+        const el = getSharedAudioEl();
+        const onReady = function() { el.currentTime = offset; el.removeEventListener('loadedmetadata', onReady); };
+        el.addEventListener('loadedmetadata', onReady);
+      } else {
+        showToast('این بخش هنوز ساخته نشده است', 'info');
+      }
+    }
+
+    function skipAudio(id, deltaSec) {
+      if (activeAudioMsgId !== id || activeAudioMode !== 'file' || !playbackState) return;
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+      const elapsedBefore = getElapsedDurationBeforeChunk(msg, playbackState.currentIndex);
+      const currentTotal = elapsedBefore + (sharedAudioEl ? sharedAudioEl.currentTime : 0);
+      const total = getTotalChunksDurationSec(msg);
+      const target = Math.max(0, Math.min(total, currentTotal + deltaSec));
+      seekAudio(id, total > 0 ? (target / total) * 100 : 0);
+    }
+
+    function closeAudioPlayer(id) {
+      stopAllAudio();
+    }
+
+    function cycleAudioSpeed(id) {
+      if (activeAudioMsgId !== id) return;
+      let idx = TTS_SPEED_STEPS.indexOf(ttsSettings.rate);
+      if (idx === -1) idx = 1; // اگه مقدار سفارشی بود، از 1x شروع کن
+      idx = (idx + 1) % TTS_SPEED_STEPS.length;
+      const newRate = TTS_SPEED_STEPS[idx];
+      updateTtsSetting('rate', newRate);
+      const rateSel = document.getElementById('ttsRateSelect');
+      if (rateSel) rateSel.value = String(newRate);
+      const btn = document.getElementById('tts-speed-' + id);
+      if (btn) btn.textContent = newRate + '×';
+    }
+
+    function setListenButtonLoading(id, loading) {
+      const btn = document.getElementById('listen-btn-' + id);
+      if (!btn) return;
+      btn.classList.toggle('loading', loading);
+    }
+
+    function updatePlayButtonIcon(id, isPlaying) {
+      const msg = chatHistory.find(m => m.id === id);
+      const btn = document.getElementById('listen-btn-' + id);
+      if (btn && ttsSettings.engine === 'browser') btn.innerHTML = isPlaying ? ICON.pause : ICON.speaker;
+      // برای موتور فایل‌محور، آیکون دکمه‌ی اصلی را setBuildButtonState مدیریت می‌کند
+      // (چون آن دکمه هم‌زمان معنای «ساخت» و «پلی/پاز» دارد)؛ اینجا فقط برای pause/play
+      // یک نشانه‌ی بصری سبک (کلاس is-playing) اضافه می‌کنیم.
+      if (btn && ttsSettings.engine !== 'browser') {
+        btn.classList.toggle('is-playing', !!isPlaying);
+        if (msg) btn.innerHTML = isPlaying ? ICON.pause : (allChunksDone(msg) ? ICON.playFromStart : ICON.wand);
+      }
+    }
+
+    function allChunksDone(msg) {
+      return !!(msg.ttsChunks && msg.ttsChunks.length && msg.ttsChunks.every(c => c.status === 'done'));
+    }
+
+    function setBuildButtonState(id, state) {
+      const btn = document.getElementById('listen-btn-' + id);
+      if (!btn) return;
+      btn.classList.remove('loading', 'is-playing');
+      btn.title = '';
+      if (state === 'building') {
+        btn.classList.add('loading');
+        btn.innerHTML = ICON.spinner;
+        btn.title = 'در حال ساخت صوت — برای توقف کلیک کنید';
+      } else if (state === 'partial') {
+        btn.innerHTML = ICON.wand;
+        btn.title = 'ادامه‌ی ساخت صوت';
+      } else if (state === 'done') {
+        btn.innerHTML = ICON.playFromStart;
+        btn.title = 'پخش از ابتدا';
+      } else {
+        btn.innerHTML = ICON.wand;
+        btn.title = 'ساخت صوت';
+      }
+      const playFromStartBtn = document.getElementById('play-from-start-btn-' + id);
+      if (playFromStartBtn) playFromStartBtn.classList.toggle('hidden', state !== 'partial' && state !== 'done');
+    }
+
+    function updateChunkMarkerState(msgId, chunkIndex, state) {
+      const marker = document.getElementById('tts-chunk-' + msgId + '-' + chunkIndex);
+      if (!marker) return;
+      marker.classList.remove('chunk-building', 'chunk-done', 'chunk-error', 'chunk-active');
+      if (state === 'building') { marker.classList.add('chunk-building'); marker.innerHTML = ICON.spinner; marker.title = 'در حال ساخت...'; }
+      else if (state === 'done') { marker.classList.add('chunk-done'); marker.innerHTML = ICON.chunkPlay; marker.title = 'پخش از اینجا'; }
+      else if (state === 'error') { marker.classList.add('chunk-error'); marker.innerHTML = ICON.chunkPlay; marker.title = 'خطا در ساخت — دوباره امتحان کنید'; }
+      else { marker.innerHTML = ICON.chunkPlay; marker.title = 'ساخت و پخش از اینجا'; }
+    }
+
+    function highlightActiveChunk(msgId, activeIndex) {
+      const container = document.getElementById('msg-' + msgId);
+      if (!container) return;
+      container.querySelectorAll('.tts-chunk-marker').forEach(m => m.classList.remove('chunk-active'));
+      const active = document.getElementById('tts-chunk-' + msgId + '-' + activeIndex);
+      if (active) active.classList.add('chunk-active');
+    }
+
+    function renderInlinePlayerControls(id, mode) {
+      const box = document.getElementById('tts-player-' + id);
+      if (!box) return;
+      box.classList.remove('hidden');
+
+      const speedLabel = ttsSettings.rate + '×';
+      if (mode === 'file') {
+        box.innerHTML = `
+          <button class="tts-icon-btn" onclick="skipAudio(${id}, -10)" title="۱۰ ثانیه عقب">${ICON.skipBack}</button>
+          <input type="range" class="tts-seek" id="tts-seek-${id}" min="0" max="100" value="0" oninput="seekAudio(${id}, this.value)">
+          <span class="tts-time" id="tts-time-${id}">۰۰:۰۰ / ۰۰:۰۰</span>
+          <button class="tts-icon-btn" onclick="skipAudio(${id}, 10)" title="۱۰ ثانیه جلو">${ICON.skipForward}</button>
+          <button class="tts-icon-btn tts-speed-btn" id="tts-speed-${id}" onclick="cycleAudioSpeed(${id})" title="سرعت پخش">${speedLabel}</button>
+          <button class="tts-icon-btn" onclick="closeAudioPlayer(${id})" aria-label="توقف کامل">${ICON.close}</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <span class="tts-browser-label">${ICON.waveform}<span>صدای مرورگر</span></span>
+          <button class="tts-icon-btn tts-speed-btn" id="tts-speed-${id}" onclick="cycleAudioSpeed(${id})" title="سرعت پخش">${speedLabel}</button>
+          <button class="tts-icon-btn" onclick="closeAudioPlayer(${id})" aria-label="توقف کامل">${ICON.close}</button>
+        `;
+      }
+    }
+
+    function removeInlinePlayerControls(id) {
+      if (id === null) return;
+      const box = document.getElementById('tts-player-' + id);
+      if (!box) return;
+      box.classList.add('hidden');
+      box.innerHTML = '';
+    }
+
+
+    let currentImageBase64 = null;
+    let currentImageMime = null;
+    let currentFileText = null;
+    let currentFileName = null;
+    let chatHistory = [];
+
+    let allSessions = JSON.parse(localStorage.getItem('allSessions') || '{}');
+    let currentSessionId = localStorage.getItem('currentSessionId') || Date.now().toString();
+
+    /* ============== Utilities ============== */
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, function(char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
+
+    function scrollChatToBottom() {
+      const chat = document.getElementById('chatArea');
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function updateEmptyState() {
+      const chat = document.getElementById('chatArea');
+      if (!chatHistory.length) {
+        chat.innerHTML = '<div class="empty-state"><div>' +
+          '<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11L16 7M8 13L16 17"/></svg></div>' +
+          '<div class="empty-title">آماده مسیریابی</div>' +
+          '<div class="empty-sub">یک کانال (سرویس‌دهنده) و مدل را از کشوی تنظیمات انتخاب کن، سپس پیامت را بفرست.</div>' +
+        '</div></div>';
+      } else {
+        const empty = chat.querySelector('.empty-state');
+        if (empty) empty.remove();
+      }
+    }
+
+    function showToast(message, type) {
+      type = type || 'info';
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.dir = 'auto';
+      el.innerText = message;
+      container.appendChild(el);
+      setTimeout(function() {
+        el.classList.add('fadeOut');
+        setTimeout(function() { el.remove(); }, 220);
+      }, 3000);
+    }
+
+    function showConfirm(text) {
+      return new Promise(function(resolve) {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmModalText').innerText = text;
+        modal.classList.add('active');
+        const okBtn = document.getElementById('confirmModalOk');
+        const cancelBtn = document.getElementById('confirmModalCancel');
+        function cleanup(result) {
+          modal.classList.remove('active');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('متن کپی شد', 'success');
+        }).catch(function() { showToast('کپی ناموفق بود', 'error'); });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('متن کپی شد', 'success'); }
+        catch (e) { showToast('کپی ناموفق بود', 'error'); }
+        ta.remove();
+      }
+    }
+
+    function copyMessageText(id) {
+      const msg = chatHistory.find(m => m.id === id);
+      if (msg) copyText(msg.text);
+    }
+
+    let quotaWarningShown = false;
+    function persistSessions() {
+      try {
+        localStorage.setItem('allSessions', JSON.stringify(allSessions));
+      } catch (e) {
+        addLog('SYSTEM', 'فضای ذخیره‌سازی محلی مرورگر پر شده است', 'WARN');
+        if (!quotaWarningShown) {
+          quotaWarningShown = true;
+          showToast('فضای ذخیره مرورگر پر شده؛ گفتگوهای قدیمی ممکنه بعد از رفرش کامل نباشن', 'error');
+        }
+      }
+    }
+
+    function getSessionTitle() {
+      const first = chatHistory[0] || {};
+      const rawTitle = first.text || (first.imageBase64 ? 'گفتگو با تصویر' : (first.fileName ? 'گفتگو با فایل' : 'جلسه بدون عنوان'));
+      return rawTitle.substring(0, 30) + (rawTitle.length > 30 ? '...' : '');
+    }
+
+    window.onload = function() {
+      updateEmptyState();
+      initTtsSettingsUI();
+      const keys = ['gemini', 'openrouter', 'groq', 'huggingface', 'deepinfra', 'mistral', 'cohere', 'github', 'azureSpeech'];
+      keys.forEach(k => {
+        const saved = localStorage.getItem(k + 'Key');
+        if (saved) document.getElementById(k + 'Key').value = saved;
+      });
+      document.getElementById('systemPrompt').value = localStorage.getItem('systemPrompt') || '';
+      const savedRegion = localStorage.getItem('azureSpeechRegion');
+      if (savedRegion) document.getElementById('azureSpeechRegion').value = savedRegion;
+
+      loadDynamicModels();
+      loadGeminiTTSOptions();
+      if (ttsSettings.engine === 'azure') loadAzureVoices();
+      loadCurrentSession();
+      updateEmptyState();
+
+      addLog('SYSTEM', 'رابط کاربری بارگذاری شد. بررسی کلیدهای ابری...', 'INFO');
+      google.script.run.withSuccessHandler(function(cloudData) {
+        if (cloudData) {
+          let changed = false;
+          keys.forEach(k => {
+            if (cloudData[k + 'Key'] && cloudData[k + 'Key'] !== localStorage.getItem(k + 'Key')) {
+              document.getElementById(k + 'Key').value = cloudData[k + 'Key'];
+              localStorage.setItem(k + 'Key', cloudData[k + 'Key']);
+              changed = true;
+            }
+          });
+          if (cloudData.azureSpeechRegion && cloudData.azureSpeechRegion !== localStorage.getItem('azureSpeechRegion')) {
+            document.getElementById('azureSpeechRegion').value = cloudData.azureSpeechRegion;
+            localStorage.setItem('azureSpeechRegion', cloudData.azureSpeechRegion);
+            changed = true;
+          }
+          if (changed) {
+            addLog('SYSTEM', 'کلیدهای API از فضای ابری به‌روزرسانی شد', 'SUCCESS');
+            loadDynamicModels();
+            loadGeminiTTSOptions();
+            if (ttsSettings.engine === 'azure') loadAzureVoices();
+          } else {
+            addLog('SYSTEM', 'کلیدهای API با نسخه‌ی ابری یکسان است', 'INFO');
+          }
+        }
+      }).withFailureHandler(function(err) {
+        addLog('SYSTEM', 'خطا در اتصال به فضای ابری کلیدها: ' + (err.message || err), 'ERROR');
+      }).loadSettingsFromCloud();
+    };
+
+    /* ============== UI: Log / Modal / Sidebar ============== */
+    function toggleLog() {
+      const footer = document.getElementById('logFooter');
+      const content = document.getElementById('logContent');
+      const icon = document.getElementById('logToggleIcon');
+      if (footer.classList.contains('collapsed')) {
+        footer.classList.remove('collapsed'); footer.classList.add('expanded');
+        content.classList.remove('hidden'); icon.innerText = '▼';
+      } else {
+        footer.classList.add('collapsed'); footer.classList.remove('expanded');
+        content.classList.add('hidden'); icon.innerText = '▲';
+      }
+    }
+
+    function toggleModal(id) {
+       if (id === 'sessionsModal') {
+           const modal = document.getElementById(id);
+           if (!modal.classList.contains('active')) renderSessionsList();
+       }
+      document.getElementById(id).classList.toggle('active');
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('chatSidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const btn = document.getElementById('drawerToggleBtn');
+      const opening = !sidebar.classList.contains('sidebar-open');
+      sidebar.classList.toggle('sidebar-open', opening);
+      overlay.classList.toggle('show', opening);
+      btn.classList.toggle('active', opening);
+    }
+
+    function onToolToggleChange() {
+      const imageGen = document.getElementById('imageGenToggle').checked;
+      const webSearch = document.getElementById('webSearchToggle').checked;
+      if (imageGen && webSearch) {
+        document.getElementById('webSearchToggle').checked = false;
+        showToast('هنگام تولید تصویر، جستجوی وب غیرفعال می‌شود', 'info');
+      }
+    }
+
+    function saveSettings() {
+      const keys = ['gemini', 'openrouter', 'groq', 'huggingface', 'deepinfra', 'mistral', 'cohere', 'github', 'azureSpeech'];
+      const settingsToSave = {};
+      keys.forEach(k => {
+        const val = document.getElementById(k + 'Key').value;
+        localStorage.setItem(k + 'Key', val);
+        settingsToSave[k + 'Key'] = val;
+      });
+      const region = document.getElementById('azureSpeechRegion').value.trim();
+      localStorage.setItem('azureSpeechRegion', region);
+      settingsToSave.azureSpeechRegion = region;
+
+      toggleModal('settingsModal');
+      addLog('SYSTEM', 'در حال ذخیره ابری کلیدها...', 'INFO');
+
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          addLog('SYSTEM', 'تنظیمات در فضای ابری گوگل ذخیره شد', 'SUCCESS');
+          showToast('کلیدها ذخیره شد', 'success');
+        } else {
+          addLog('SYSTEM', 'خطا در ذخیره ابری: ' + ((res && res.error) || 'دلیل نامشخص'), 'ERROR');
+          showToast('ذخیره ابری ناموفق بود (لوکال ذخیره شد)', 'error');
+        }
+        loadDynamicModels();
+        loadGeminiTTSOptions();
+        if (ttsSettings.engine === 'azure') loadAzureVoices();
+      }).withFailureHandler(function(err) {
+        addLog('SYSTEM', 'خطا در ذخیره ابری: ' + (err.message || err), 'ERROR');
+        showToast('ذخیره ابری ناموفق بود (لوکال ذخیره شد)', 'error');
+      }).saveSettingsToCloud(settingsToSave);
+    }
+
+    /* ============== File / Image Attachment ============== */
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('حجم فایل باید کمتر از ۸ مگابایت باشد.', 'error');
+        return;
+      }
+      clearAttachment();
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          currentImageBase64 = e.target.result.split(',')[1];
+          currentImageMime = file.type;
+          document.getElementById('imagePreview').src = e.target.result;
+          document.getElementById('imagePreviewContainer').classList.remove('hidden');
+          addLog('SYSTEM', 'عکس برای ارسال آماده شد.', 'INFO');
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (file.type === 'application/pdf') {
+        showFileChip(file.name, true);
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const base64 = e.target.result.split(',')[1];
+          addLog('SYSTEM', 'در حال استخراج متن PDF...', 'INFO');
+          google.script.run.withSuccessHandler(function(res) {
+            if (res.success) {
+              currentFileText = res.text;
+              currentFileName = file.name;
+              showFileChip(file.name, false);
+              showToast('متن PDF استخراج شد', 'success');
+            } else {
+              clearAttachment();
+              showToast(res.error, 'error');
+              addLog('SYSTEM', 'خطای استخراج PDF: ' + res.error, 'ERROR');
+            }
+          }).withFailureHandler(function(err) {
+            clearAttachment();
+            showToast('خطای استخراج PDF', 'error');
+            addLog('SYSTEM', 'خطای سرور در استخراج PDF: ' + (err.message || err), 'ERROR');
+          }).extractFileText(base64, file.type, file.name);
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const textReader = new FileReader();
+      textReader.onload = function(e) {
+        currentFileText = String(e.target.result).substring(0, 15000);
+        currentFileName = file.name;
+        showFileChip(file.name, false);
+        addLog('SYSTEM', 'محتوای فایل متنی خوانده شد.', 'INFO');
+      };
+      textReader.readAsText(file);
+    }
+
+    function showFileChip(name, loading) {
+      const container = document.getElementById('filePreviewContainer');
+      container.classList.remove('hidden');
+      container.innerHTML = '<div class="file-chip">' +
+        (loading ? '<span class="mono" style="font-size:0.7rem">…</span>' : ICON.file) +
+        '<span class="fname" dir="auto">' + escapeHtml(name) + '</span>' +
+        (loading ? '' : '<button onclick="clearAttachment()">' + ICON.close + '</button>') +
+      '</div>';
+    }
+
+    function clearAttachment() {
+      currentImageBase64 = null;
+      currentImageMime = null;
+      currentFileText = null;
+      currentFileName = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('imagePreviewContainer').classList.add('hidden');
+      const fc = document.getElementById('filePreviewContainer');
+      fc.classList.add('hidden');
+      fc.innerHTML = '';
+    }
+
+    /* ============== Model / Provider ============== */
+    function updateModelStatus() {
+      const modelSelect = document.getElementById('modelSelect');
+      const selectedText = modelSelect.options[modelSelect.selectedIndex]?.text || '';
+      document.getElementById('headerModel').innerText = selectedText || '--';
+    }
+
+    function loadDynamicModels() {
+      const provider = document.getElementById('providerSelect').value;
+      const select = document.getElementById('modelSelect');
+      const apiKey = getKeyPool(provider)[0];
+
+      if (!apiKey && provider !== 'pollinations') {
+        select.innerHTML = '<option value="">نیازمند کلید</option>';
+        document.getElementById('headerStatusText').innerText = "کلید وارد نشده";
+        document.getElementById('headerStatusDot').className = 'status-dot err';
+        updateModelStatus();
+        addLog('SYSTEM', `کلید ${provider} یافت نشد`, 'WARN');
+        return;
+      }
+
+      document.getElementById('headerStatusText').innerText = "در حال بارگیری...";
+      document.getElementById('headerStatusDot').className = 'status-dot busy';
+      addLog(provider.toUpperCase(), 'دریافت لیست مدل‌ها...', 'INFO');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          select.innerHTML = '';
+          if (res.success) {
+            res.models.forEach(m => {
+              let opt = document.createElement('option');
+              opt.value = m.id; opt.text = m.name;
+              select.appendChild(opt);
+            });
+            document.getElementById('headerStatusText').innerText = "متصل";
+            document.getElementById('headerStatusDot').className = 'status-dot ok';
+
+            if (allSessions[currentSessionId] && allSessions[currentSessionId].model) {
+               const mval = allSessions[currentSessionId].model;
+               if ([...select.options].some(o => o.value === mval)) select.value = mval;
+            } else {
+               const defaultProvider = localStorage.getItem('defaultProvider');
+               const defaultModel = localStorage.getItem('defaultModel');
+               if (defaultProvider === provider && defaultModel && [...select.options].some(o => o.value === defaultModel)) {
+                 select.value = defaultModel;
+               }
+            }
+
+            updateModelStatus();
+            addLog(provider.toUpperCase(), `${res.models.length} مدل بارگذاری شد`, 'SUCCESS');
+          } else {
+            select.innerHTML = '<option value="">خطا در دریافت مدل‌ها</option>';
+            document.getElementById('headerStatusText').innerText = "خطا";
+            document.getElementById('headerStatusDot').className = 'status-dot err';
+            updateModelStatus();
+            addLog(provider.toUpperCase(), 'خطا: ' + res.error, 'ERROR');
+            showToast('خطا در دریافت مدل‌ها: ' + res.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          select.innerHTML = '<option value="">خطای ارتباط</option>';
+          document.getElementById('headerStatusText').innerText = "خطا";
+          document.getElementById('headerStatusDot').className = 'status-dot err';
+          updateModelStatus();
+          addLog(provider.toUpperCase(), 'خطای دریافت لیست: ' + (error.message || error), 'ERROR');
+        })
+        .fetchModels(provider, apiKey);
+    }
+
+    /* ============== Sessions ============== */
+    function newSession() {
+      stopAllAudio();
+      if (buildState) stopBuildAudio();
+      currentSessionId = Date.now().toString();
+      localStorage.setItem('currentSessionId', currentSessionId);
+      chatHistory = [];
+      document.getElementById('chatArea').innerHTML = '';
+      updateEmptyState();
+
+      const defaultProvider = localStorage.getItem('defaultProvider') || 'gemini';
+      const defaultSystemPrompt = localStorage.getItem('defaultSystemPrompt') || '';
+      const defaultTemp = localStorage.getItem('defaultTemperature') || '0.5';
+      const defaultMaxTokens = localStorage.getItem('defaultMaxTokens') || '2048';
+      const defaultTopP = localStorage.getItem('defaultTopP') || '1.0';
+
+      document.getElementById('systemPrompt').value = defaultSystemPrompt;
+      document.getElementById('providerSelect').value = defaultProvider;
+      loadDynamicModels();
+
+      document.getElementById('temperatureSlider').value = defaultTemp;
+      document.getElementById('tempValue').innerText = defaultTemp;
+      document.getElementById('maxTokensSlider').value = defaultMaxTokens;
+      document.getElementById('maxTokensValue').innerText = defaultMaxTokens;
+      document.getElementById('topPSlider').value = defaultTopP;
+      document.getElementById('topPValue').innerText = defaultTopP;
+      document.getElementById('webSearchToggle').checked = false;
+      document.getElementById('imageGenToggle').checked = false;
+      clearAttachment();
+      updateSessionInfo();
+
+      addLog('SYSTEM', 'جلسه جدید ایجاد شد', 'INFO');
+    }
+
+    function saveCurrentAsDefault() {
+      const provider = document.getElementById('providerSelect').value;
+      const model = document.getElementById('modelSelect').value;
+      const systemPrompt = document.getElementById('systemPrompt').value;
+      const temperature = document.getElementById('temperatureSlider').value;
+      const maxTokens = document.getElementById('maxTokensSlider').value;
+      const topP = document.getElementById('topPSlider').value;
+
+      try {
+        localStorage.setItem('defaultProvider', provider);
+        localStorage.setItem('defaultModel', model);
+        localStorage.setItem('defaultSystemPrompt', systemPrompt);
+        localStorage.setItem('defaultTemperature', temperature);
+        localStorage.setItem('defaultMaxTokens', maxTokens);
+        localStorage.setItem('defaultTopP', topP);
+        showToast('تنظیمات فعلی برای چت‌های جدید پیش‌فرض شد', 'success');
+        addLog('SYSTEM', 'تنظیمات پیش‌فرض ذخیره شد', 'SUCCESS');
+      } catch (e) {
+        showToast('ذخیره پیش‌فرض ناموفق بود', 'error');
+      }
+    }
+
+    function saveSessionData() {
+      if (chatHistory.length === 0) {
+        delete allSessions[currentSessionId];
+        persistSessions();
+        updateEmptyState();
+        updateSessionInfo();
+        return;
+      }
+      allSessions[currentSessionId] = {
+        title: getSessionTitle(),
+        date: new Date().toLocaleString('fa-IR'),
+        history: chatHistory,
+        systemPrompt: document.getElementById('systemPrompt').value,
+        provider: document.getElementById('providerSelect').value,
+        model: document.getElementById('modelSelect').value,
+        temperature: document.getElementById('temperatureSlider').value,
+        maxTokens: document.getElementById('maxTokensSlider').value,
+        topP: document.getElementById('topPSlider').value
+      };
+
+      persistSessions();
+      updateEmptyState();
+      updateSessionInfo();
+    }
+
+    function updateSessionInfo() {
+      const sizeEl = document.getElementById('sessionSizeInfo');
+      const tokEl = document.getElementById('sessionTokenInfo');
+      if (!chatHistory.length) { sizeEl.innerText = '--'; tokEl.innerText = '--'; document.getElementById('tokenBadge').innerText=''; return; }
+      const bytes = new Blob([JSON.stringify(chatHistory)]).size;
+      sizeEl.innerText = (bytes / 1024).toFixed(1) + ' KB';
+      const totalTok = chatHistory.reduce((sum, m) => sum + (m.tokenEstimate || 0), 0);
+      tokEl.innerText = totalTok ? ('~' + totalTok) : '--';
+      document.getElementById('tokenBadge').innerText = totalTok ? ('~' + totalTok + ' توکن') : '';
+    }
+
+    function renderMessageRow(msg) {
+      const chat = document.getElementById('chatArea');
+      if (msg.role === 'user') {
+        let base64 = msg.imageBase64 ? 'data:' + msg.imageMime + ';base64,' + msg.imageBase64 : null;
+
+        let userBubble = document.createElement('div');
+        userBubble.className = 'message-bubble';
+        userBubble.dir = detectMessageDirection(msg.text);
+
+        const collapsible = isLongMessage(msg.text);
+        const collapsed = collapsible && isMessageCollapsed(msg.id, 'user');
+
+        let extraHtml = '';
+        if (base64) extraHtml += `<br><img src="${base64}" style="max-width:200px;margin-top:0.5rem;border-radius:10px;border:1px solid var(--border)">`;
+        if (msg.fileName) extraHtml += `<br><span style="font-size:0.68rem;color:var(--text-faint)" dir="auto">${ICON.file} ${escapeHtml(msg.fileName)}</span>`;
+
+        let bubbleHtml = `<div class="msg-content${collapsed ? ' collapsed-block' : ''}" id="content-${msg.id}">${escapeHtml(msg.text)}</div>${extraHtml}`;
+        if (collapsible) {
+          bubbleHtml += `<button class="collapse-toggle${collapsed ? '' : ' is-open'}" id="toggle-${msg.id}" onclick="toggleMessageCollapse(${msg.id})">${ICON.chevron}<span>${collapsed ? 'نمایش کامل' : 'جمع کردن'}</span></button>`;
+        }
+        userBubble.innerHTML = bubbleHtml;
+
+        let actionsHtml = `<div class="message-actions">
+            <button class="action-btn" onclick="copyMessageText(${msg.id})" aria-label="کپی">${ICON.copy}</button>
+            <button class="action-btn" onclick="editMessage(${msg.id})" aria-label="ویرایش">${ICON.edit}</button>
+            <button class="action-btn" onclick="deleteMessage(${msg.id})" aria-label="حذف">${ICON.trash}</button>
+          </div>`;
+        let userRow = document.createElement('div');
+        userRow.id = 'msg-' + msg.id;
+        userRow.className = 'message-row message-user';
+        userRow.innerHTML = actionsHtml;
+        let inner = document.createElement('div');
+        inner.className = 'message-row-inner';
+        inner.appendChild(userBubble);
+        userRow.appendChild(inner);
+        chat.appendChild(userRow);
+      } else {
+        let botBubble = document.createElement('div');
+        botBubble.className = 'message-bubble' + (msg.isError ? ' message-bubble-error' : '');
+        botBubble.dir = detectMessageDirection(msg.text);
+
+        const showListenBtn = !msg.isError && !msg.isImageReply && (msg.text || '').trim().length > 0;
+        const isFileEngine = ttsSettings.engine === 'gemini' || ttsSettings.engine === 'azure';
+
+        // دکمه‌ی اصلی: برای موتور مرورگر مثل قبل «پخش» است؛ برای Gemini/Azure به
+        // «ساخت صوت» تبدیل می‌شود (آیکونش با setBuildButtonState/updatePlayButtonIcon
+        // بلافاصله بعد از رندر، بر اساس اینکه چه‌مقدار از پیام قبلاً ساخته شده، تنظیم می‌شود).
+        let listenBtnHtml = showListenBtn
+          ? `<button class="action-btn" id="listen-btn-${msg.id}" onclick="toggleListen(${msg.id})" aria-label="${isFileEngine ? 'ساخت/پخش صوت' : 'خواندن با صدا'}">${ICON.speaker}</button>`
+          : '';
+        // دکمه‌ی «پخش از اول»: فقط برای موتور فایل‌محور و فقط وقتی حداقل بخشی از صوت
+        // ساخته شده معنا دارد؛ پیش‌فرض مخفی است، renderMessageRow بعداً نمایانش می‌کند.
+        let playFromStartBtnHtml = (showListenBtn && isFileEngine)
+          ? `<button class="action-btn hidden" id="play-from-start-btn-${msg.id}" onclick="playFromStart(${msg.id})" aria-label="پخش از ابتدا" title="پخش از ابتدا">${ICON.playFromStart}</button>`
+          : '';
+
+        let botActionsHtml = `<div class="message-controls">
+          <div class="message-actions">
+            ${listenBtnHtml}
+            ${playFromStartBtnHtml}
+            <button class="action-btn" onclick="copyMessageText(${msg.id})" aria-label="کپی">${ICON.copy}</button>
+            <button class="action-btn" onclick="regenerateMessage(${msg.id})" aria-label="تلاش مجدد">${ICON.refresh}</button>
+            <button class="action-btn" onclick="deleteMessage(${msg.id})" aria-label="حذف">${ICON.trash}</button>
+          </div>
+          ${showListenBtn ? `<div class="tts-inline-player hidden" id="tts-player-${msg.id}"></div>` : ''}
+        </div>`;
+        let botRow = document.createElement('div');
+        botRow.id = 'msg-' + msg.id;
+        botRow.className = 'message-row message-bot';
+        botRow.innerHTML = botActionsHtml;
+        let inner = document.createElement('div');
+        inner.className = 'message-row-inner';
+        inner.appendChild(botBubble);
+        botRow.appendChild(inner);
+
+        if (msg.isError) {
+          // پیام خطا: بدون پارس مارک‌داون/کد، فقط متن ساده + برچسب کوچیک خطا
+          let errorLabel = `<div class="msg-model-tag msg-error-tag">خطا — برای تلاش مجدد از دکمه‌ی 🔄 استفاده کن</div>`;
+          botBubble.innerHTML = errorLabel + `<div class="msg-content" id="content-${msg.id}">${escapeHtml(msg.text)}</div>`;
+        } else {
+          const collapsible = isLongMessage(msg.text);
+          const collapsed = collapsible && isMessageCollapsed(msg.id, 'assistant');
+
+          let modelTagHtml = msg.modelName ? `<div class="msg-model-tag">${escapeHtml(msg.modelName)}</div>` : '';
+          let contentHtml;
+          if (isFileEngine && showListenBtn) {
+            // متن به تکه‌های TTS شکسته می‌شه (هر تکه جدا با parseMarkdown رندر می‌شه)
+            // و سر شروع هر تکه یه دکمه‌ی پلی کوچیک بیرون از کادر (سمت راست) قرار می‌گیره.
+            contentHtml = `<div class="msg-content${collapsed ? ' collapsed-block' : ''}" id="content-${msg.id}">${renderChunkedMessageHtml(msg)}</div>`;
+          } else {
+            let formatted = parseMarkdown(msg.text);
+            contentHtml = `<div class="msg-content${collapsed ? ' collapsed-block' : ''}" id="content-${msg.id}">${formatted}</div>`;
+          }
+          let toggleHtml = collapsible ? `<button class="collapse-toggle${collapsed ? '' : ' is-open'}" id="toggle-${msg.id}" onclick="toggleMessageCollapse(${msg.id})">${ICON.chevron}<span>${collapsed ? 'نمایش کامل' : 'جمع کردن'}</span></button>` : '';
+
+          botBubble.innerHTML = modelTagHtml + contentHtml + toggleHtml;
+          renderMathInElement(botBubble, { delimiters: [ {left:'$$',right:'$$',display:true}, {left:'$',right:'$',display:false} ] });
+          enhanceCodeBlocks(botBubble);
+        }
+
+        if (showListenBtn && isFileEngine) {
+          const chunks = (msg.ttsChunks && msg.ttsChunksKey === ttsCacheKey()) ? msg.ttsChunks : null;
+          if (chunks && chunks.some(c => c.status === 'done')) {
+            setBuildButtonState(msg.id, allChunksDone(msg) ? 'done' : 'partial');
+          } else {
+            setBuildButtonState(msg.id, 'idle');
+          }
+        }
+
+        if (msg.tokenEstimate || (msg.sources && msg.sources.length)) {
+          let meta = document.createElement('div');
+          meta.className = 'message-meta';
+          let metaHtml = '';
+          if (msg.tokenEstimate) metaHtml += `<span>~${msg.tokenEstimate} توکن</span>`;
+          if (msg.sources && msg.sources.length) {
+            msg.sources.slice(0, 4).forEach(s => {
+              metaHtml += `<a class="source-chip" href="${encodeURI(s.link)}" target="_blank" title="${escapeHtml(s.title)}">${ICON.link} ${escapeHtml(s.title)}</a>`;
+            });
+          }
+          meta.innerHTML = metaHtml;
+          inner.appendChild(meta);
+        }
+
+        chat.appendChild(botRow);
+      }
+    }
+
+function loadCurrentSession() {
+      if (allSessions[currentSessionId]) {
+        chatHistory = allSessions[currentSessionId].history || [];
+        document.getElementById('chatArea').innerHTML = '';
+        updateEmptyState();
+
+        let s = allSessions[currentSessionId];
+        if (s.systemPrompt !== undefined) document.getElementById('systemPrompt').value = s.systemPrompt;
+        if (s.provider) { document.getElementById('providerSelect').value = s.provider; loadDynamicModels(); }
+        if (s.temperature !== undefined) { document.getElementById('temperatureSlider').value = s.temperature; document.getElementById('tempValue').innerText = s.temperature; }
+        if (s.maxTokens !== undefined) { document.getElementById('maxTokensSlider').value = s.maxTokens; document.getElementById('maxTokensValue').innerText = s.maxTokens; }
+        if (s.topP !== undefined) { document.getElementById('topPSlider').value = s.topP; document.getElementById('topPValue').innerText = s.topP; }
+
+        chatHistory.forEach(renderMessageRow);
+        scrollChatToBottom();
+        updateSessionInfo();
+        addLog('SYSTEM', 'جلسه فعلی بازیابی شد', 'INFO');
+      } else {
+        chatHistory = [];
+        document.getElementById('chatArea').innerHTML = '';
+        updateEmptyState();
+        updateSessionInfo();
+      }
+    }
+
+    function renderSessionsList() {
+      const list = document.getElementById('sessionsList');
+      list.innerHTML = '';
+      const sessionIds = Object.keys(allSessions).sort((a, b) => b - a);
+
+      if (sessionIds.length === 0) {
+         list.innerHTML = '<div class="empty-sessions">جلسه‌ای یافت نشد</div>';
+         return;
+      }
+
+      sessionIds.forEach(id => {
+        const session = allSessions[id];
+        const div = document.createElement('div');
+        div.className = 'session-item' + (id === currentSessionId ? ' active' : '');
+        div.innerHTML = `
+          <div style="flex:1; min-width:0;" onclick="switchToSession('${id}')">
+            <div class="stitle">${escapeHtml(session.title)}</div>
+            <div class="sdate">${escapeHtml(session.date)}</div>
+          </div>
+          <button onclick="deleteSession('${id}')" title="حذف">${ICON.trash}</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function switchToSession(id) {
+      if (allSessions[id]) {
+        stopAllAudio();
+        if (buildState) stopBuildAudio();
+        currentSessionId = id;
+        localStorage.setItem('currentSessionId', id);
+        loadCurrentSession();
+        toggleModal('sessionsModal');
+      }
+    }
+
+    async function deleteSession(id) {
+      const ok = await showConfirm('این جلسه برای همیشه حذف می‌شود. ادامه می‌دهید؟');
+      if (!ok) return;
+      delete allSessions[id];
+      persistSessions();
+      if (id === currentSessionId) newSession();
+      renderSessionsList();
+      showToast('جلسه حذف شد', 'info');
+    }
+
+    function exportChat() {
+      if (chatHistory.length === 0) { showToast('تاریخچه چت خالی است!', 'error'); return; }
+      let content = chatHistory.map(msg => (msg.role === 'user' ? 'شما' : 'ربات') + ':\n' + msg.text).join('\n\n' + '-'.repeat(20) + '\n\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'chat_export.txt';
+      a.click();
+    }
+
+    /* ============== Markdown / LaTeX ============== */
+    function extractLatex(text) {
+      const latexBlocks = [];
+      text = text.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => { latexBlocks.push({ type: 'display', formula }); return `%%LATEXBLOCK_${latexBlocks.length - 1}%%`; });
+      text = text.replace(/\$([\s\S]+?)\$/g, (match, formula) => { latexBlocks.push({ type: 'inline', formula }); return `%%LATEXBLOCK_${latexBlocks.length - 1}%%`; });
+      return { text, latexBlocks };
+    }
+    function restoreLatex(text, latexBlocks) {
+      return text.replace(/%%LATEXBLOCK_(\d+)%%/g, (m, idx) => {
+        const block = latexBlocks[parseInt(idx)];
+        return block.type === 'display' ? `$$${block.formula}$$` : `$${block.formula}$`;
+      });
+    }
+    function parseMarkdown(rawText) {
+      const { text: noLatexText, latexBlocks } = extractLatex(rawText || '');
+      let html = marked.parse(noLatexText);
+      return restoreLatex(html, latexBlocks);
+    }
+
+    /* ============== Message actions ============== */
+    /* ============== جمع/باز کردن پیام ============== */
+    function toggleMessageCollapse(id) {
+      const msg = chatHistory.find(m => m.id === id);
+      if (!msg) return;
+      const role = msg.role === 'user' ? 'user' : 'assistant';
+      const wasCollapsed = isMessageCollapsed(id, role);
+      const nowCollapsed = !wasCollapsed;
+      collapseOverrides[id] = nowCollapsed;
+
+      const contentEl = document.getElementById('content-' + id);
+      const toggleEl = document.getElementById('toggle-' + id);
+      if (!contentEl || !toggleEl) return;
+      contentEl.classList.toggle('collapsed-block', nowCollapsed);
+      toggleEl.classList.toggle('is-open', !nowCollapsed);
+      const label = toggleEl.querySelector('span');
+      if (label) label.textContent = nowCollapsed ? 'نمایش کامل' : 'جمع کردن';
+      if (nowCollapsed) {
+        // وقتی جمع می‌شه، اگه بالای دید کاربر بود، اسکرول رو بهم نریزه
+        contentEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    /* ============== بلوک‌های کد: رنگی‌سازی + نوار زبان/کپی ============== */
+    function enhanceCodeBlocks(container) {
+      const blocks = container.querySelectorAll('pre');
+      blocks.forEach(function(pre) {
+        const codeEl = pre.querySelector('code');
+        if (!codeEl || pre.dataset.enhanced) return;
+        pre.dataset.enhanced = '1';
+
+        const m = (codeEl.className || '').match(/language-([\w+-]+)/);
+        const lang = m ? m[1] : '';
+
+        let isPersianProse = false;
+        if (!lang) {
+          const raw = codeEl.textContent || '';
+          const letters = raw.replace(/\s/g, '');
+          const persianCount = (letters.match(/[\u0600-\u06FF]/g) || []).length;
+          isPersianProse = letters.length > 0 && (persianCount / letters.length) > 0.6;
+        }
+
+        if (isPersianProse) {
+          pre.classList.add('pre-prose-rtl');
+        } else {
+          pre.classList.add('pre-code-ltr');
+          try { if (window.hljs) hljs.highlightElement(codeEl); } catch (e) {}
+        }
+
+        const bar = document.createElement('div');
+        bar.className = 'code-bar';
+        const langSpan = document.createElement('span');
+        langSpan.className = 'code-lang';
+        langSpan.textContent = isPersianProse ? 'متن' : (lang || 'کد');
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.innerHTML = ICON.copy + '<span>کپی</span>';
+        copyBtn.addEventListener('click', function() {
+          copyText(codeEl.innerText);
+          const label = copyBtn.querySelector('span');
+          const old = label.textContent;
+          label.textContent = 'کپی شد';
+          copyBtn.classList.add('copied');
+          setTimeout(function() {
+            label.textContent = old;
+            copyBtn.classList.remove('copied');
+          }, 1500);
+        });
+        bar.appendChild(langSpan);
+        bar.appendChild(copyBtn);
+        pre.insertBefore(bar, pre.firstChild);
+      });
+    }
+
+    function deleteMessage(id) {
+      if (activeAudioMsgId === id) stopAllAudio();
+      if (buildState && buildState.msgId === id) stopBuildAudio();
+      const index = chatHistory.findIndex(msg => msg.id === id);
+      if (index > -1) {
+        chatHistory.splice(index, 1);
+        const row = document.getElementById('msg-' + id);
+        if (row) row.remove();
+        saveSessionData();
+        addLog('SYSTEM', 'پیام حذف شد', 'INFO');
+      }
+    }
+
+    function editMessage(id) {
+      stopAllAudio();
+      const index = chatHistory.findIndex(msg => msg.id === id);
+      if (index > -1) {
+        const msgText = chatHistory[index].text;
+        const input = document.getElementById('userInput');
+        input.value = msgText;
+        input.style.height = '';
+        input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+
+        const removedMessages = chatHistory.splice(index);
+        removedMessages.forEach(msg => {
+          if (buildState && buildState.msgId === msg.id) stopBuildAudio();
+          const row = document.getElementById('msg-' + msg.id);
+          if (row) row.remove();
+        });
+        input.focus();
+        saveSessionData();
+        addLog('SYSTEM', 'آماده ویرایش پیام و ارسال مجدد', 'INFO');
+      }
+    }
+
+    function regenerateMessage(botMsgId) {
+      stopAllAudio();
+      const botIndex = chatHistory.findIndex(m => m.id === botMsgId);
+      if (botIndex === -1) return;
+      let userIndex = -1;
+      for (let i = botIndex - 1; i >= 0; i--) {
+        if (chatHistory[i].role === 'user') { userIndex = i; break; }
+      }
+      if (userIndex === -1) { showToast('پیام کاربری برای بازتولید یافت نشد', 'error'); return; }
+
+      const userMsg = chatHistory[userIndex];
+      const removed = chatHistory.splice(userIndex + 1);
+      removed.forEach(msg => {
+        if (buildState && buildState.msgId === msg.id) stopBuildAudio();
+        const row = document.getElementById('msg-' + msg.id);
+        if (row) row.remove();
+      });
+      saveSessionData();
+
+
+      dispatchToModel(userMsg, true);
+    }
+
+    /* ============== Sending ============== */
+    function sendMessage() {
+      var input = document.getElementById('userInput');
+      var text = input.value.trim();
+      if (!text && !currentImageBase64 && !currentFileText) return;
+
+      var msgId = Date.now();
+      var userMsg = {
+        id: msgId,
+        role: 'user',
+        text: text,
+        imageBase64: currentImageBase64,
+        imageMime: currentImageMime,
+        fileText: currentFileText,
+        fileName: currentFileName
+      };
+
+      input.value = '';
+      input.style.height = '';
+      input.focus();
+
+      chatHistory.push(userMsg);
+      renderMessageRow(userMsg);
+      scrollChatToBottom();
+      saveSessionData();
+      clearAttachment();
+
+      dispatchToModel(userMsg, false);
+    }
+
+    function showTypingIndicator() {
+      const chat = document.getElementById('chatArea');
+      const row = document.createElement('div');
+      row.id = 'typingIndicatorRow';
+      row.className = 'message-row message-bot';
+      row.innerHTML = '<div class="message-row-inner"><div class="typing-bubble"><span></span><span></span><span></span><span></span></div></div>';
+      chat.appendChild(row);
+      scrollChatToBottom();
+    }
+    function removeTypingIndicator() {
+      const row = document.getElementById('typingIndicatorRow');
+      if (row) row.remove();
+    }
+
+    function dispatchToModel(userMsg, isRegenerate) {
+      var btn = document.getElementById('sendBtn');
+      var provider = document.getElementById('providerSelect').value;
+      var model = document.getElementById('modelSelect').value;
+      var keyInfo = getNextKeyForProvider(provider);
+      var apiKey = keyInfo ? keyInfo.key : null;
+      var systemPrompt = document.getElementById('systemPrompt').value;
+      var temperature = document.getElementById('temperatureSlider').value;
+      var maxTokens = document.getElementById('maxTokensSlider').value;
+      var topP = document.getElementById('topPSlider').value;
+      var webSearch = document.getElementById('webSearchToggle').checked;
+      var imageGen = document.getElementById('imageGenToggle').checked;
+
+      if ((!apiKey || !model) && provider !== 'pollinations' && !imageGen) {
+        toggleModal('settingsModal');
+        return;
+      }
+
+      btn.disabled = true;
+      document.body.classList.add('transmitting');
+      showTypingIndicator();
+
+      addLog(provider.toUpperCase(), imageGen ? 'در حال تولید تصویر...' : (webSearch ? 'جستجوی وب + ارسال به ' + model : 'ارسال به ' + model), 'INFO');
+
+      const messagesForModel = chatHistory.filter(function(m) { return !m.isError; });
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          document.body.classList.remove('transmitting');
+          removeTypingIndicator();
+
+          if (res.success) {
+            let botMsgId = Date.now() + 1;
+            let botMsg = {
+              id: botMsgId,
+              role: 'assistant',
+              text: res.text,
+              modelName: imageGen ? 'Pollinations' : model,
+              tokenEstimate: res.tokenEstimate,
+              sources: res.sources,
+              isImageReply: !!imageGen
+            };
+            chatHistory.push(botMsg);
+            saveSessionData();
+            renderMessageRow(botMsg);
+            scrollChatToBottom();
+            addLog(provider.toUpperCase(), 'پاسخ دریافت شد', 'SUCCESS');
+          } else {
+            pushErrorReply(res.error);
+            addLog(provider.toUpperCase(), 'خطا: ' + res.error, 'ERROR');
+            showToast(res.error, 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          document.body.classList.remove('transmitting');
+          removeTypingIndicator();
+          pushErrorReply(error.message || error);
+          addLog(provider.toUpperCase(), 'خطای سرور: ' + (error.message || error), 'ERROR');
+          showToast('خطای ارتباط با سرور', 'error');
+        })
+        .routeAI(messagesForModel, systemPrompt, provider, model, apiKey, {
+          webSearch: webSearch,
+          imageGen: imageGen,
+          imageModel: model,
+          temperature: temperature,
+          maxTokens: maxTokens,
+          topP: topP
+        });
+    }
+
+    function pushErrorReply(errorText) {
+      let errMsgId = Date.now() + 1;
+      let errMsg = { id: errMsgId, role: 'assistant', text: String(errorText), isError: true };
+      chatHistory.push(errMsg);
+      saveSessionData();
+      renderMessageRow(errMsg);
+      scrollChatToBottom();
+    }
+
+    function addLog(source, message, type) {
+      type = type || 'INFO';
+      var content = document.getElementById('logContent');
+      var time = new Date().toLocaleTimeString('fa-IR');
+      let logEntry = document.createElement('div');
+      const color = type === 'ERROR' ? 'var(--danger)' : type === 'SUCCESS' ? 'var(--ok)' : type === 'WARN' ? 'var(--signal)' : 'var(--info)';
+      logEntry.innerHTML = `<span dir="ltr" style="color:${color}; unicode-bidi:isolate">[${escapeHtml(time)}] ${escapeHtml(source)}:</span> <span dir="auto" style="color:var(--text-faint)">${escapeHtml(message)}</span>`;
+      content.prepend(logEntry);
+    }
+
+    /* ============== پوسته رنگی: تیره / روشن / مطالعه (سپیا) ============== */
+    function applyTheme(theme) {
+      const validThemes = ['dark', 'light', 'sepia', 'dark-sepia'];
+      if (validThemes.indexOf(theme) === -1) theme = 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      const switchEl = document.getElementById('themeSwitch');
+      if (switchEl) {
+        switchEl.querySelectorAll('.theme-opt').forEach(function(btn) {
+          btn.classList.toggle('active', btn.dataset.themeValue === theme);
+        });
+      }
+    }
+
+    function setTheme(theme) {
+      try { localStorage.setItem('theme', theme); } catch (e) {}
+      applyTheme(theme);
+      const names = { dark: 'پوسته تیره', light: 'پوسته روشن', sepia: 'پوسته مطالعه (سپیا)', 'dark-sepia': 'پوسته شب‌مطالعه' };
+      addLog('SYSTEM', (names[theme] || theme) + ' فعال شد', 'INFO');
+    }
+
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
+          if (!localStorage.getItem('theme')) applyTheme(e.matches ? 'light' : 'dark');
+        });
+      } catch (e) {}
+    }
+
+    updateModelStatus();
+  </script>
+</body>
+</html>
